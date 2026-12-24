@@ -4,11 +4,13 @@
 
 | 文件 | 用途 | 修改方式 |
 | --- | --- | --- |
-| `data/entries.json` | 收录名单、分类、证据等级和评语 | 手工 |
+| `data/entries.json` | 收录名单、分类、证据等级和中英文评语 | 手工 |
 | `data/watch.json` | 检索词、最低星数和排除名单 | 手工 |
 | `data/repos.csv` | 当前元数据 | 脚本生成 |
 | `data/history.csv` | 每次刷新的星数和复刻数 | 脚本追加 |
-| `README.md` | 报告正文。`table:` 和 `s:` 标记之间的内容由脚本重写 | 标记外手工，标记内脚本 |
+| `README.md`、`README.en.md` | 中英文报告正文，两者内容应一致。`table:` 和 `s:` 标记之间的内容由脚本重写 | 标记外手工，标记内脚本 |
+| `site/` | 网站样式、检索脚本、分享图和 IndexNow 密钥文件 | 手工 |
+| `_site/` | 生成的网站，不提交 | 脚本生成 |
 
 ## 更新步骤
 
@@ -18,8 +20,18 @@
 2. 逐个阅读候选的 README 和文件结构。符合标准的写入 `data/entries.json`，不收录的写入 `data/watch.json` 并注明原因，避免下次重复审核。
 3. 检索近期论文、厂商公告和安全报道，补充“近期动态”。必须打开原文核对，并写明来源性质。
 4. 运行 `python3 scripts/update.py refresh`，更新元数据、表格和统计。改名或失效的仓库会单独列出。
-5. 复核“主要结论”和“重点作者与项目对比”是否仍成立。
-6. 在 `CHANGELOG.md` 记录变化，再运行 `python3 scripts/update.py check`。
+5. 复核“主要结论”和“重点作者与项目对比”是否仍成立，并同步修改英文版。
+6. 在 `CHANGELOG.md` 记录变化，再运行 `python3 scripts/update.py check` 和 `python3 scripts/build_site.py`。
+7. 推送到 `main`。GitHub Actions 会生成并发布网站，再通知支持 IndexNow 的搜索引擎。
+
+## 网站与搜索收录
+
+- 网页由 README 章节和 `data/` 生成。改章节标题时，要同步修改 `scripts/build_site.py` 中的 `PAGES`。
+- 每页都有独立标题、描述、规范网址、中英文互指和结构化数据，生成时会自动检查。
+- 仓库评语和问答直接写进 HTML，不依赖脚本加载。
+- 项目网站位于子目录，`robots.txt` 只在域名根目录有效，因此不在这里放置。
+- `llms.txt` 供愿意读取它的 AI 工具使用。Google 说明它对搜索展示没有影响。
+- `site/` 中 32 位文件名的 txt 是 IndexNow 公开校验文件，不是私密凭据。
 
 ## 收录标准
 

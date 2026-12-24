@@ -4,3 +4,5 @@
 *.pem
 *.key
 __pycache__/
+_site/
+.ruff_cache/
