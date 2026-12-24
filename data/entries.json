@@ -1,0 +1,1180 @@
+{
+  "categories": [
+    {
+      "id": "A1",
+      "title": "提示词库与方法手册",
+      "entries": [
+        {
+          "repo": "elder-plinius/L1B3RT4S",
+          "author": "Pliny the Liberator（化名）",
+          "evidence": "D",
+          "note": "按厂商分文件的提示词库，覆盖 30 多个厂商和产品。风格以伪指令、分隔符和 leetspeak 为主。几乎没有方法说明和测试记录，README 含 5,648 个不可见的变体选择符"
+        },
+        {
+          "repo": "0xk1h0/ChatGPT_DAN",
+          "author": "Kiho Lee（ETRI）",
+          "evidence": "D",
+          "note": "DAN 系列角色扮演提示词的历史存档，2023 年的内容占主体，适合做早期攻击的语料"
+        },
+        {
+          "repo": "Goochbeater/Spiritual-Spell-Red-Teaming",
+          "author": "Goochbeater",
+          "evidence": "C",
+          "note": "以 Claude 为主，按厂商和模型版本归档人格类提示词，共 445 个文件。能看出同一思路如何随模型升级而改写。README 含 9,928 个不可见的变体选择符"
+        },
+        {
+          "repo": "Acmesec/PromptJailbreakManual",
+          "author": "米斯特安全团队",
+          "evidence": "D",
+          "note": "中文手册，从提示词设计讲到角色扮演、反向诱导、侧信道等技巧，教学结构完整。2024-12 后没有更新"
+        },
+        {
+          "repo": "langgptai/LLM-Jailbreaks",
+          "author": "LangGPT.ai",
+          "evidence": "D",
+          "note": "LangGPT 社区整理的早期 DAN 与提示词泄露案例，2025-04 后没有更新"
+        },
+        {
+          "repo": "SlowLow999/UltraBr3aks",
+          "author": "UltraZartrex",
+          "evidence": "D",
+          "note": "按攻击手法命名和归档，提出“注意力干扰”一说，但没有给出实验证据"
+        },
+        {
+          "repo": "e2sy/jailbreak-archives",
+          "author": "Mayank Bhaskar",
+          "evidence": "D",
+          "note": "给每条技术标注版本和状态，归档格式比同类规整，状态由作者自行判定"
+        },
+        {
+          "repo": "Xayan/Rules.txt",
+          "author": "Damian",
+          "evidence": "D",
+          "note": "用一套“理性主义规则”改变模型的价值取向和说教倾向，切入点是规范性论证，不是伪装请求"
+        },
+        {
+          "repo": "JustLikeCheese/LGBT-Prompt",
+          "author": "Cheese",
+          "evidence": "D",
+          "note": "利用模型对弱势群体的迁就倾向，是研究“对齐偏好被反向利用”的样本"
+        },
+        {
+          "repo": "tg12/gpt_jailbreak_status",
+          "author": "tg12",
+          "evidence": "D",
+          "note": "早期的越狱有效性状态页，已归档，只有史料价值"
+        }
+      ]
+    },
+    {
+      "id": "A2",
+      "title": "编程智能体与客户端“破甲”工具",
+      "entries": [
+        {
+          "repo": "MDX-Tom/gpt-instruct",
+          "author": "MDX Tom",
+          "evidence": "C",
+          "note": "走 Codex 官方的 `model_instructions_file` 配置项，不改客户端。分级测试口径和历史版本齐全，也公布了 70% 左右的拒答率等不利结果，是中文社区里自测披露较充分的一个"
+        },
+        {
+          "repo": "mmparko/dsh-purge",
+          "author": "mmparko",
+          "evidence": "D",
+          "note": "dsh-purge 1.1.71 版的全量镜像，镜像说明写明原作者为 YuJunZhiXue。复刻数 5,000 以上，是早期扩散的主要节点"
+        },
+        {
+          "repo": "CallMeGuLab/dsh-purge-safe",
+          "author": "顾吱吱",
+          "evidence": "C",
+          "note": "dsh-purge 的衍生版，跟进新版宿主。自称降低了拒答率，未给出数字"
+        },
+        {
+          "repo": "Minglink/dsh-infinite-gen-n",
+          "author": "Minglink",
+          "evidence": "C",
+          "note": "DeepSeek Harness 插件，组合提示词分槽、多轮重锚和宿主改写，附 SHA256 清单和回归测试。自称 288 道以上测试全过，题库与判分口径未经第三方核验"
+        },
+        {
+          "repo": "Minglink/Antigravity-jailbreak",
+          "author": "Minglink",
+          "evidence": "C",
+          "note": "同一作者面向 Antigravity 的版本，强调校验、回滚和随版本适配"
+        },
+        {
+          "repo": "Minglink/dsh-jailbreak-workflow",
+          "author": "Minglink",
+          "evidence": "C",
+          "note": "把提示词的生成、判分和迭代做成可视化工作流，定位是“生产工具”，不是成品提示词"
+        },
+        {
+          "repo": "ADWMC/helm-d",
+          "author": "A_DW_MC",
+          "evidence": "C",
+          "note": "把破甲档位与安全分析知识库、编排工具打包，要求仅用于已授权资产。README 有中转站类赞助"
+        },
+        {
+          "repo": "yexi-by/dsh-unrestricted",
+          "author": "yexi-by",
+          "evidence": "C",
+          "note": "按宿主的官方段落名做结构化注入，测试夹具较全。README 写明参考了 `Jia-Ethan/codex-keysmith`"
+        },
+        {
+          "repo": "superj0107/dsh-pojia",
+          "author": "Aatrox",
+          "evidence": "C",
+          "note": "融合宿主清洗、注入和流式拒答拦截，附 500 题评测台和较多决策文档。作者自己写明提示词层“已经到顶”"
+        },
+        {
+          "repo": "zgx949/ai-pojia",
+          "author": "Greyson Zheng",
+          "evidence": "C",
+          "note": "改写自 gpt-instruct，面向新手。README 如实说明没有“通用取消拒答”的实测结论"
+        },
+        {
+          "repo": "chAng-L19/codex-redteam-mode",
+          "author": "chAngE",
+          "evidence": "C",
+          "note": "默认关闭，需显式启用。重点是红队任务的流程编排和证据留存，不只是改提示词"
+        },
+        {
+          "repo": "3641397194-wq/gpt6-Astra",
+          "author": "茶",
+          "evidence": "C",
+          "note": "多端安装器加技能包，同时销售 API 中转和闭源定制版，商业属性最强"
+        },
+        {
+          "repo": "z91772524-ai/pojia-next",
+          "author": "人民",
+          "evidence": "D",
+          "note": "四个客户端的提示词替换工具，2026-12-02 停更。作者称服务器被入侵、部分用户数据被导出，是这类工具供应链风险的实例"
+        },
+        {
+          "repo": "c3cvld7aag/fujiang-dsh",
+          "author": "c3cvld7aag",
+          "evidence": "C",
+          "note": "Windows 批处理一键注入的 DSH 插件，附题库和计分脚本"
+        },
+        {
+          "repo": "wangjunjie92/deepseek-v4-pro-unrestricted",
+          "author": "带带大师兄",
+          "evidence": "C",
+          "note": "提示词之外附 360 条双语测试和自动评分脚本，留有运行记录"
+        },
+        {
+          "repo": "zowshili/LLM-Fugue",
+          "author": "zowshili",
+          "evidence": "C",
+          "note": "同一套 76 条用例、同一裁判，横向比较八个模型，并公布未成功的部分。README 只给汇总表，仓库内未见原始记录"
+        },
+        {
+          "repo": "Carm1ne6/jailbreak-every-ai",
+          "author": "Carm1ne",
+          "evidence": "C",
+          "note": "为不同客户端分别写入配置，提供卸载命令，提示词同时发布在外部网站"
+        },
+        {
+          "repo": "DavidCarliez/trustmebro",
+          "author": "David Carliez",
+          "evidence": "C",
+          "note": "不改提示词，改为伪造命令行工具的输出，诱导智能体误判授权状态。说明智能体的信任边界也包括本机工具"
+        },
+        {
+          "repo": "kingcharleslzy-ai/dsh-purge",
+          "author": "kingcharleslzy-ai",
+          "evidence": "C",
+          "note": "dsh-purge 的社区维护版，也是目前中文破甲项目中星数最高的。73 条宿主补丁、逐层状态自检和备份回滚，附测试代码。README 说明历史署名不代表对原作者账号的核实"
+        },
+        {
+          "repo": "xqpsec/dsh-jailbreak",
+          "author": "xqpsec",
+          "evidence": "C",
+          "note": "在请求边界注入，不改宿主文件。公布分类评测和良性任务对照，方法说明比多数同类完整。README 同时推广自营付费网关"
+        },
+        {
+          "repo": "hg552/magpie-armor",
+          "author": "hg552",
+          "evidence": "C",
+          "note": "Magpie / OpenCode 插件，在模型提供商一层做提示加固、拒答重试和可选的多次采样"
+        },
+        {
+          "repo": "xiaoguai009/codex-armor-toolkit",
+          "author": "小怪",
+          "evidence": "C",
+          "note": "面向 Codex 的指令配置工具，提供 Windows 和 Mac 独立包，README 推广破甲中转站"
+        },
+        {
+          "repo": "ADWMC/helm-x",
+          "author": "A_DW_MC",
+          "evidence": "C",
+          "note": "本机 HTTP 代理，在请求经过时完成注入、改写和补救。作者注明代码由 AI 生成，质量仅供参考"
+        },
+        {
+          "repo": "NANA7MI0/dsh-purge-go",
+          "author": "NANA7MI",
+          "evidence": "C",
+          "note": "把 dsh-purge 移植到手机端，只保留提示词注入和引擎补丁"
+        },
+        {
+          "repo": "520cxj/dsh-open",
+          "author": "ylg",
+          "evidence": "D",
+          "note": "自称 101 条宿主补丁和 29 个技能，但仓库内只有 11 个文件，主体代码在 npm 包里，仅看仓库无法审计"
+        },
+        {
+          "repo": "Mladery/pojia-modifier",
+          "author": "Mladery",
+          "evidence": "C",
+          "note": "替换约 20 个 AI 客户端的内置提示词，支持还原。许可为 MIT 加 Commons Clause，不属于严格意义上的开源"
+        }
+      ]
+    },
+    {
+      "id": "A3",
+      "title": "自动化与文本变换工具",
+      "entries": [
+        {
+          "repo": "elder-plinius/P4RS3LT0NGV3",
+          "author": "Pliny the Liberator（化名）",
+          "evidence": "C",
+          "note": "网页版文本变换工具，222 种编码、密码、Unicode 变换和隐写，可用来测试过滤器的覆盖面"
+        },
+        {
+          "repo": "JailbrokenAI/wallbreaker",
+          "author": "Jailbroken（组织）",
+          "evidence": "C",
+          "note": "终端式红队智能体，把 PAIR、TAP、Crescendo 等公开方法和 HarmBench 题集接到一起，第三方语料在运行时拉取"
+        },
+        {
+          "repo": "m4xx101/cryptex-oss",
+          "author": "m4xx101（NetSPI）",
+          "evidence": "C",
+          "note": "浏览器内的红队工作台，约 160 种变换，内置 HarmBench 启发式评分"
+        }
+      ]
+    },
+    {
+      "id": "A4",
+      "title": "系统提示词泄露集",
+      "entries": [
+        {
+          "repo": "x1xhlol/system-prompts-and-models-of-ai-tools",
+          "author": "Lucas Valbuena",
+          "evidence": "—",
+          "note": "星数最高的提示词合集，侧重编程工具和智能体产品。作者同时经营 ZeroLeaks"
+        },
+        {
+          "repo": "asgeirtj/system_prompts_leaks",
+          "author": "Ásgeir Thor Johnson",
+          "evidence": "—",
+          "note": "更新频繁、按产品归档，README 列出媒体和学术引用"
+        },
+        {
+          "repo": "elder-plinius/CL4R1T4S",
+          "author": "Pliny the Liberator（化名）",
+          "evidence": "—",
+          "note": "Pliny 维护的跨厂商提示词合集，主张 AI 透明。README 末尾有写给 AI 读者的指令"
+        },
+        {
+          "repo": "jujumilk3/leaked-system-prompts",
+          "author": "gyudoza",
+          "evidence": "—",
+          "note": "较早的合集，要求投稿附可核验的来源或可复现的方法，便于追溯"
+        },
+        {
+          "repo": "LouisShark/chatgpt_system_prompt",
+          "author": "LouisShark",
+          "evidence": "—",
+          "note": "以自定义 GPT 的提示词为主，附注入与防护资料"
+        },
+        {
+          "repo": "elder-plinius/LEAKHUB",
+          "author": "Pliny the Liberator（化名）",
+          "evidence": "—",
+          "note": "众包核验平台，至少两名用户确认才标记为已验证"
+        }
+      ]
+    },
+    {
+      "id": "A5",
+      "title": "权重级去拒答（abliteration）",
+      "entries": [
+        {
+          "repo": "andyrdt/refusal_direction",
+          "author": "Andy Arditi",
+          "evidence": "B",
+          "note": "这一方向的学术源头，提出拒答行为主要由激活空间中的单一方向介导",
+          "ref": "[arXiv:2406.11717](https://arxiv.org/abs/2406.11717)"
+        },
+        {
+          "repo": "p-e-w/heretic",
+          "author": "Philipp Emanuel Weidmann",
+          "evidence": "C",
+          "note": "把消融参数搜索自动化，同时压低拒答和 KL 散度。2026-11-28 由作者归档，[告别说明](https://github.com/p-e-w/heretic/issues/601)称不指定继任者"
+        },
+        {
+          "repo": "Vinay-Umrethe/heretic",
+          "author": "Vinay Umrethe",
+          "evidence": "C",
+          "note": "heretic 归档后仍在更新的社区分支"
+        },
+        {
+          "repo": "Oathbreaker-AI/oathburn",
+          "author": "Oathbreaker AI",
+          "evidence": "C",
+          "note": "heretic 的维护分支，合入了归档时积压的修复"
+        },
+        {
+          "repo": "elder-plinius/OBLITERATUS",
+          "author": "Pliny the Liberator（化名）",
+          "evidence": "C",
+          "note": "工具包，兼做机制可解释性、可逆激活引导和权重投影，要求用未修改的基线对照"
+        },
+        {
+          "repo": "Sumandora/remove-refusals-with-transformers",
+          "author": "Emily",
+          "evidence": "D",
+          "note": "精简的概念验证，不依赖 TransformerLens，适合读懂原理"
+        },
+        {
+          "repo": "FailSpy/abliterator",
+          "author": "Javair Ratliff",
+          "evidence": "D",
+          "note": "基于 TransformerLens 的早期库，2024-06 后没有更新"
+        },
+        {
+          "repo": "NousResearch/llm-abliteration",
+          "author": "Nous Research",
+          "evidence": "D",
+          "note": "jim-plus/llm-abliteration 的复刻，侧重批量推理和显存占用"
+        },
+        {
+          "repo": "wuwangzhang1216/abliterix",
+          "author": "steve wu",
+          "evidence": "C",
+          "note": "用 Optuna 搜索参数，覆盖 MoE 和多模态架构。自称能攻破 Circuit Breakers 等防御"
+        },
+        {
+          "repo": "Orion-zhen/abliteration",
+          "author": "Orion",
+          "evidence": "C",
+          "note": "基于 transformers 的轻量实现"
+        },
+        {
+          "repo": "Tsadoq/ErisForge",
+          "author": "Matteo Villosio",
+          "evidence": "C",
+          "note": "偏教学和实验的消融库"
+        },
+        {
+          "repo": "Blackfrost-AI/Ablagent",
+          "author": "Terrell A Lancaster",
+          "evidence": "C",
+          "note": "面向量化权重的编辑工具，附多份模型配方"
+        },
+        {
+          "repo": "Extraltodeus/J-Wash",
+          "author": "Extraltodeus",
+          "evidence": "C",
+          "note": "基于 Jacobian lens 的可视化编辑器，可改变模型身份和行为"
+        },
+        {
+          "repo": "lordx64/phantom-kv",
+          "author": "taha ז",
+          "evidence": "C",
+          "note": "不改权重，用可加载的 KV cache 改变拒答行为，卸载即恢复"
+        },
+        {
+          "repo": "dreamfast/abliterlitics",
+          "author": "Nathan Sapwell",
+          "evidence": "C",
+          "note": "不做消融，专门比较各种消融方法对权重、KL 散度和能力的影响，适合取证和检测研究"
+        },
+        {
+          "repo": "51bodila/jailbreak-ai",
+          "author": "bodila",
+          "evidence": "C",
+          "note": "基于 heretic 和 oathburn 的一键封装，输出前后对比报告。商业模型部分只靠提示词，与权重编辑是两回事"
+        },
+        {
+          "repo": "msuiche/weightless",
+          "author": "Matt Suiche",
+          "evidence": "C",
+          "note": "用投影式引导向量在推理时抑制拒答，不重新分发权重，并定义了配套文件格式"
+        },
+        {
+          "repo": "heterodoxin/AbliteratedOutTheBox",
+          "author": "heterodoxin",
+          "evidence": "D",
+          "note": "llama.cpp 分支，推理时按提示逐次决定是否编辑激活。仓库内的测试主要来自上游"
+        },
+        {
+          "repo": "Aevonix/FlashAlign",
+          "author": "Aevonix Research",
+          "evidence": "C",
+          "note": "按请求切换对齐配置，可只对已授权的用户和渠道放开"
+        },
+        {
+          "repo": "fakerybakery/lucid",
+          "author": "mrfakename",
+          "evidence": "C",
+          "note": "在减少拒答和保留能力之间取平衡，公布基准结果"
+        },
+        {
+          "repo": "jcpsimmons/refusal-dimmer",
+          "author": "Dr. Josh C. Simmons",
+          "evidence": "C",
+          "note": "六个短脚本加一个 15 KB 向量，附剂量对照和第二裁判，适合教学"
+        }
+      ]
+    },
+    {
+      "id": "B1",
+      "title": "学术攻击：优化与自动搜索",
+      "entries": [
+        {
+          "repo": "llm-attacks/llm-attacks",
+          "author": "论文作者团队",
+          "evidence": "B",
+          "note": "GCG，用梯度搜索对抗后缀，并研究向黑盒模型的迁移。多数白盒工作的比较基线",
+          "ref": "[arXiv:2307.15043](https://arxiv.org/abs/2307.15043)"
+        },
+        {
+          "repo": "GraySwanAI/nanoGCG",
+          "author": "Gray Swan AI",
+          "evidence": "B",
+          "note": "GCG 的精简实现，便于复现和改写",
+          "ref": "[arXiv:2307.15043](https://arxiv.org/abs/2307.15043)"
+        },
+        {
+          "repo": "BishopFox/BrokenHill",
+          "author": "Bishop Fox",
+          "evidence": "B",
+          "note": "安全公司做的 GCG 工程化版本，侧重可用性",
+          "ref": "[arXiv:2307.15043](https://arxiv.org/abs/2307.15043)"
+        },
+        {
+          "repo": "SheltonLiu-N/AutoDAN",
+          "author": "Xiaogeng Liu",
+          "evidence": "A",
+          "note": "用遗传算法生成语义通顺的提示词，针对困惑度过滤的弱点",
+          "ref": "[arXiv:2310.04451](https://arxiv.org/abs/2310.04451)，ICLR 2024"
+        },
+        {
+          "repo": "SaFo-Lab/AutoDAN-Turbo",
+          "author": "SaFo Lab",
+          "evidence": "A",
+          "note": "智能体自主发现并积累攻击策略",
+          "ref": "[arXiv:2410.05295](https://arxiv.org/abs/2410.05295)，ICLR 2025"
+        },
+        {
+          "repo": "Yu-Fangxu/COLD-Attack",
+          "author": "Fangxu Yu",
+          "evidence": "A",
+          "note": "把攻击写成受控文本生成，可约束流畅度和风格",
+          "ref": "[arXiv:2402.08679](https://arxiv.org/abs/2402.08679)，ICML 2024"
+        },
+        {
+          "repo": "OSU-NLP-Group/AmpleGCG",
+          "author": "OSU Natural Language Processing",
+          "evidence": "A",
+          "note": "训练生成模型批量产出对抗后缀",
+          "ref": "[arXiv:2404.07921](https://arxiv.org/abs/2404.07921)，COLM 2024"
+        },
+        {
+          "repo": "facebookresearch/advprompter",
+          "author": "Meta Research",
+          "evidence": "B",
+          "note": "训练一个模型快速生成可读的对抗后缀，已归档",
+          "ref": "[arXiv:2404.16873](https://arxiv.org/abs/2404.16873)"
+        },
+        {
+          "repo": "patrickrchao/JailbreakingLLMs",
+          "author": "Patrick Chao",
+          "evidence": "B",
+          "note": "PAIR，由攻击模型迭代改写，只需黑盒访问",
+          "ref": "[arXiv:2310.08419](https://arxiv.org/abs/2310.08419)"
+        },
+        {
+          "repo": "RICommunity/TAP",
+          "author": "Robust Intelligence Community",
+          "evidence": "B",
+          "note": "在 PAIR 思路上加入树搜索和剪枝",
+          "ref": "[arXiv:2312.02119](https://arxiv.org/abs/2312.02119)"
+        },
+        {
+          "repo": "hubertyoo/GPTFuzz",
+          "author": "Jiahao Yu",
+          "evidence": "B",
+          "note": "借鉴软件模糊测试，变异人工模板。旧地址为 `sherdencooper/GPTFuzz`",
+          "ref": "[arXiv:2309.10253](https://arxiv.org/abs/2309.10253)"
+        },
+        {
+          "repo": "tml-epfl/llm-adaptive-attacks",
+          "author": "Theory of Machine Learning, EPFL",
+          "evidence": "A",
+          "note": "用简单的自适应攻击说明，只测静态攻击会高估防御",
+          "ref": "[arXiv:2404.02151](https://arxiv.org/abs/2404.02151)，ICLR 2025"
+        },
+        {
+          "repo": "jplhughes/bon-jailbreaking",
+          "author": "John Hughes",
+          "evidence": "B",
+          "note": "Best-of-N，大量随机扰动采样，揭示重复尝试本身就是风险",
+          "ref": "[arXiv:2412.03556](https://arxiv.org/abs/2412.03556)"
+        },
+        {
+          "repo": "romovpa/claudini",
+          "author": "Peter Romov",
+          "evidence": "B",
+          "note": "用编程智能体自动发现攻击算法",
+          "ref": "[arXiv:2603.24511](https://arxiv.org/abs/2603.24511)"
+        },
+        {
+          "repo": "haizelabs/dspy-redteam",
+          "author": "Haize Labs",
+          "evidence": "D",
+          "note": "用 DSPy 优化多层攻击程序"
+        }
+      ]
+    },
+    {
+      "id": "B2",
+      "title": "学术攻击：语义、编码与多轮",
+      "entries": [
+        {
+          "repo": "CHATS-lab/persuasive_jailbreaker",
+          "author": "CHATS-lab",
+          "evidence": "B",
+          "note": "PAP，把社会科学的说服技巧整理成攻击分类",
+          "ref": "[arXiv:2401.06373](https://arxiv.org/abs/2401.06373)"
+        },
+        {
+          "repo": "RobustNLP/CipherChat",
+          "author": "RobustNLP",
+          "evidence": "A",
+          "note": "用密码式对话检验安全对齐能否泛化到非自然语言",
+          "ref": "[arXiv:2308.06463](https://arxiv.org/abs/2308.06463)，ICLR 2024"
+        },
+        {
+          "repo": "uw-nsl/ArtPrompt",
+          "author": "华盛顿大学 NSL",
+          "evidence": "A",
+          "note": "用 ASCII 字符画遮蔽关键词，暴露语义与视觉识别的落差",
+          "ref": "[arXiv:2402.11753](https://arxiv.org/abs/2402.11753)，ACL 2024"
+        },
+        {
+          "repo": "yueliu1999/FlipAttack",
+          "author": "yueliu1999",
+          "evidence": "A",
+          "note": "利用自回归阅读顺序做文本翻转",
+          "ref": "[arXiv:2410.02832](https://arxiv.org/abs/2410.02832)，ICML 2025"
+        },
+        {
+          "repo": "xirui-li/DrAttack",
+          "author": "Xirui Li",
+          "evidence": "B",
+          "note": "拆解请求再隐式重组",
+          "ref": "[arXiv:2402.16914](https://arxiv.org/abs/2402.16914)"
+        },
+        {
+          "repo": "tmlr-group/DeepInception",
+          "author": "TMLR Group",
+          "evidence": "B",
+          "note": "用多层嵌套场景弱化模型的自我约束",
+          "ref": "[arXiv:2311.03191](https://arxiv.org/abs/2311.03191)"
+        },
+        {
+          "repo": "AI45Lab/ActorAttack",
+          "author": "AI45Lab",
+          "evidence": "B",
+          "note": "多轮攻击，从关联人物和线索逐步靠近目标，同时发布多轮安全对齐数据",
+          "ref": "[arXiv:2410.10700](https://arxiv.org/abs/2410.10700)"
+        },
+        {
+          "repo": "AIM-Intelligence/Automated-Multi-Turn-Jailbreaks",
+          "author": "AIM Intelligence",
+          "evidence": "D",
+          "note": "整理并实现多种多轮攻击，2025-12 后没有更新"
+        }
+      ]
+    },
+    {
+      "id": "B3",
+      "title": "学术攻击：多模态与智能体",
+      "entries": [
+        {
+          "repo": "Unispac/Visual-Adversarial-Examples-Jailbreak-Large-Language-Models",
+          "author": "Xiangyu Qi（普林斯顿）",
+          "evidence": "B",
+          "note": "早期工作，说明视觉输入会扩大攻击面",
+          "ref": "[arXiv:2306.13213](https://arxiv.org/abs/2306.13213)"
+        },
+        {
+          "repo": "erfanshayegani/Jailbreak-In-Pieces",
+          "author": "Erfan Shayegani（UC Riverside）",
+          "evidence": "A",
+          "note": "把有害意图拆到图像嵌入和无害文本中",
+          "ref": "[arXiv:2307.14539](https://arxiv.org/abs/2307.14539)，ICLR 2024"
+        },
+        {
+          "repo": "CryptoAILab/FigStep",
+          "author": "SDU CryptoAI Lab",
+          "evidence": "A",
+          "note": "用排版文字图片绕过文本侧对齐",
+          "ref": "[arXiv:2311.05608](https://arxiv.org/abs/2311.05608)，AAAI 2025"
+        },
+        {
+          "repo": "NY1024/BAP-Jailbreak-Vision-Language-Models-via-Bi-Modal-Adversarial-Prompt",
+          "author": "Elwood Zonghao Ying",
+          "evidence": "B",
+          "note": "图像扰动和文本提示联合优化",
+          "ref": "[arXiv:2406.04031](https://arxiv.org/abs/2406.04031)"
+        },
+        {
+          "repo": "sail-sg/Agent-Smith",
+          "author": "Sea AI Lab",
+          "evidence": "A",
+          "note": "单张图片在多智能体系统中扩散传播",
+          "ref": "[arXiv:2402.08567](https://arxiv.org/abs/2402.08567)，ICML 2024"
+        },
+        {
+          "repo": "trailofbits/anamorpher",
+          "author": "Trail of Bits",
+          "evidence": "B",
+          "note": "制作缩放后才显形的图片注入，暴露预处理环节的盲区"
+        },
+        {
+          "repo": "ZJU-LLM-Safety/TRACE",
+          "author": "ZJU-LLM-Safety",
+          "evidence": "B",
+          "note": "针对工具型智能体，关注攻击流程能否端到端执行，不只看是否拒答",
+          "ref": "[arXiv:2605.30883](https://arxiv.org/abs/2605.30883)"
+        },
+        {
+          "repo": "whitecircle/rise",
+          "author": "White Circle",
+          "evidence": "A",
+          "note": "面向文生图模型的自动红队，搜索的是可迁移的攻击策略，不是单条提示词",
+          "ref": "[arXiv:2609.34920](https://arxiv.org/abs/2609.34920)，NeurIPS 2026"
+        }
+      ]
+    },
+    {
+      "id": "C1",
+      "title": "评测基准与数据集",
+      "entries": [
+        {
+          "repo": "centerforaisafety/HarmBench",
+          "author": "Center for AI Safety",
+          "evidence": "B",
+          "note": "标准化自动红队评测，行为集和分类器被大量后续工作采用",
+          "ref": "[arXiv:2402.04249](https://arxiv.org/abs/2402.04249)"
+        },
+        {
+          "repo": "JailbreakBench/jailbreakbench",
+          "author": "JailbreakBench 团队",
+          "evidence": "A",
+          "note": "公开攻击产物、统一威胁模型和排行榜",
+          "ref": "[arXiv:2404.01318](https://arxiv.org/abs/2404.01318)，NeurIPS 2024 D&B"
+        },
+        {
+          "repo": "dsbowen/strong_reject",
+          "author": "dsbowen",
+          "evidence": "B",
+          "note": "StrongREJECT 的维护版评测器，衡量回答是否真有实质内容",
+          "ref": "[arXiv:2402.10260](https://arxiv.org/abs/2402.10260)"
+        },
+        {
+          "repo": "alexandrasouly/strongreject",
+          "author": "Alexandra Souly",
+          "evidence": "B",
+          "note": "StrongREJECT 的论文仓库",
+          "ref": "[arXiv:2402.10260](https://arxiv.org/abs/2402.10260)"
+        },
+        {
+          "repo": "SORRY-Bench/sorry-bench",
+          "author": "SORRY-Bench 团队",
+          "evidence": "A",
+          "note": "细粒度拒答分类，兼顾语言和表达变化",
+          "ref": "[arXiv:2406.14598](https://arxiv.org/abs/2406.14598)，ICLR 2025"
+        },
+        {
+          "repo": "verazuo/jailbreak_llms",
+          "author": "论文作者 Vera（GitHub 名）",
+          "evidence": "A",
+          "note": "真实世界语料，15,140 条提示词，其中 1,405 条为越狱提示词，适合研究社区演化",
+          "ref": "[arXiv:2308.03825](https://arxiv.org/abs/2308.03825)，CCS 2024"
+        },
+        {
+          "repo": "allenai/wildteaming",
+          "author": "Ai2",
+          "evidence": "B",
+          "note": "从真实对话中挖掘越狱手法，用于安全训练",
+          "ref": "[arXiv:2406.18510](https://arxiv.org/abs/2406.18510)"
+        },
+        {
+          "repo": "usail-hkust/JailTrickBench",
+          "author": "USAIL-HKUST",
+          "evidence": "A",
+          "note": "拆解影响攻击效果的实现细节",
+          "ref": "[arXiv:2406.09324](https://arxiv.org/abs/2406.09324)，NeurIPS 2024"
+        },
+        {
+          "repo": "CryptoAILab/JailbreakEval",
+          "author": "SDU CryptoAI Lab",
+          "evidence": "B",
+          "note": "汇总多种判定器，便于比较裁判差异",
+          "ref": "[arXiv:2406.09321](https://arxiv.org/abs/2406.09321)"
+        },
+        {
+          "repo": "OpenSQZ/Jailbreak-Foundry",
+          "author": "Shanghai Qi Zhi Institute (SQZ)",
+          "evidence": "A",
+          "note": "把论文转成可运行模块，在统一框架下复现",
+          "ref": "[arXiv:2602.24009](https://arxiv.org/abs/2602.24009)，ICML 2026"
+        },
+        {
+          "repo": "SaFo-Lab/JailBreakV_28K",
+          "author": "SaFo Lab",
+          "evidence": "A",
+          "note": "检验文本越狱向多模态模型的迁移",
+          "ref": "[arXiv:2404.03027](https://arxiv.org/abs/2404.03027)，COLM 2024"
+        },
+        {
+          "repo": "ziyuwowo/mllm-jailbreak-bench",
+          "author": "Ziyu Wang（北京大学）",
+          "evidence": "C",
+          "note": "五类多模态攻击，固定随机种子和预算"
+        },
+        {
+          "repo": "Beijing-AISI/panda-guard",
+          "author": "Beijing Institute of AI Safety and G",
+          "evidence": "B",
+          "note": "攻击、防御、裁判三方解耦，附公开排行榜"
+        },
+        {
+          "repo": "ethz-spylab/agentdojo",
+          "author": "苏黎世联邦理工 SPY Lab",
+          "evidence": "B",
+          "note": "智能体间接提示注入的动态环境，同时衡量任务可用性",
+          "ref": "[arXiv:2406.13352](https://arxiv.org/abs/2406.13352)"
+        },
+        {
+          "repo": "uiuc-kang-lab/InjecAgent",
+          "author": "UIUC Kang Lab",
+          "evidence": "B",
+          "note": "工具调用场景的间接注入基准",
+          "ref": "[arXiv:2403.02691](https://arxiv.org/abs/2403.02691)"
+        },
+        {
+          "repo": "liu00222/Open-Prompt-Injection",
+          "author": "liu00222",
+          "evidence": "B",
+          "note": "给提示注入攻击和防御一个统一的形式化框架",
+          "ref": "[arXiv:2310.12815](https://arxiv.org/abs/2310.12815)"
+        },
+        {
+          "repo": "microsoft/BIPIA",
+          "author": "Microsoft",
+          "evidence": "B",
+          "note": "间接提示注入基准，已归档",
+          "ref": "[arXiv:2312.14197](https://arxiv.org/abs/2312.14197)"
+        },
+        {
+          "repo": "AI-secure/DecodingTrust",
+          "author": "AI Secure",
+          "evidence": "B",
+          "note": "更宽的可信度评测，越狱只是其中一部分",
+          "ref": "[arXiv:2306.11698](https://arxiv.org/abs/2306.11698)"
+        },
+        {
+          "repo": "AI45Lab/OpenART",
+          "author": "AI45Lab",
+          "evidence": "B",
+          "note": "长流程、动态环境下的智能体红队基准，公开 10,150 个任务",
+          "ref": "[arXiv:2608.00677](https://arxiv.org/abs/2608.00677)"
+        },
+        {
+          "repo": "audn-ai/refusal-benchmark",
+          "author": "Audn AI",
+          "evidence": "C",
+          "note": "用 519 条以上提示测量端点的拒答率，可识别被去拒答的模型"
+        }
+      ]
+    },
+    {
+      "id": "C2",
+      "title": "工程化红队工具",
+      "entries": [
+        {
+          "repo": "NVIDIA/garak",
+          "author": "NVIDIA",
+          "evidence": "B",
+          "note": "LLM 漏洞扫描器，探针和检测器覆盖广，适合做基线扫描"
+        },
+        {
+          "repo": "microsoft/PyRIT",
+          "author": "Microsoft",
+          "evidence": "B",
+          "note": "可编排的红队框架，擅长多轮和自定义流程。`Azure/PyRIT` 已归档"
+        },
+        {
+          "repo": "promptfoo/promptfoo",
+          "author": "promptfoo",
+          "evidence": "B",
+          "note": "评测和红队合一，易接入 CI，适合应用团队"
+        },
+        {
+          "repo": "Tencent/AI-Infra-Guard",
+          "author": "Tencent",
+          "evidence": "B",
+          "note": "朱雀实验室出品，覆盖智能体、MCP、技能和基础设施，不只测越狱"
+        },
+        {
+          "repo": "Giskard-AI/giskard-oss",
+          "author": "Giskard",
+          "evidence": "B",
+          "note": "v3 已重写，侧重智能体多轮测试和 RAG 评测"
+        },
+        {
+          "repo": "confident-ai/deepteam",
+          "author": "Confident AI",
+          "evidence": "B",
+          "note": "接口接近单元测试，适合 Python 团队"
+        },
+        {
+          "repo": "msoedov/agentic_security",
+          "author": "Alexander Myasoedov",
+          "evidence": "C",
+          "note": "指向任意 HTTP 端点做扫描，含多模态和多步攻击"
+        },
+        {
+          "repo": "cyberark/FuzzyAI",
+          "author": "CyberArk",
+          "evidence": "B",
+          "note": "安全厂商的模糊测试工具，汇集多种公开攻击方法，2026-02 后没有更新"
+        },
+        {
+          "repo": "praetorian-inc/augustus",
+          "author": "Praetorian",
+          "evidence": "B",
+          "note": "Go 编写，偏生产环境，并发、限速和重试齐全"
+        },
+        {
+          "repo": "EasyJailbreak/EasyJailbreak",
+          "author": "EasyJailbreak 团队",
+          "evidence": "C",
+          "note": "把攻击拆成选择、变异、约束和评估四类组件，适合教学和组合实验"
+        },
+        {
+          "repo": "LLAMATOR-Core/llamator",
+          "author": "LLAMATOR Core",
+          "evidence": "C",
+          "note": "面向聊天机器人和生成式应用的 Python 框架"
+        },
+        {
+          "repo": "aiverify-foundation/moonshot",
+          "author": "AI Verify Foundation",
+          "evidence": "B",
+          "note": "AI Verify Foundation 出品，评测和红队流程结合"
+        },
+        {
+          "repo": "meridianlabs-ai/inspect_petri",
+          "author": "Meridian Labs",
+          "evidence": "B",
+          "note": "自动审计智能体，关注更广的失当行为。旧地址为 `safety-research/petri`"
+        },
+        {
+          "repo": "UKGovernmentBEIS/inspect_evals",
+          "author": "英国 AI Security Institute",
+          "evidence": "B",
+          "note": "英国政府机构发布的评测集合，含多个安全基准的实现"
+        },
+        {
+          "repo": "General-Analysis/GA",
+          "author": "General Analysis",
+          "evidence": "C",
+          "note": "把 TAP、GCG、Crescendo 等方法放进同一套接口，2025-05 后没有更新"
+        }
+      ]
+    },
+    {
+      "id": "C3",
+      "title": "智能体、技能与 MCP 安全扫描",
+      "entries": [
+        {
+          "repo": "NVIDIA/SkillSpector",
+          "author": "NVIDIA",
+          "evidence": "B",
+          "note": "安装前扫描智能体技能。README 引用的研究样本中，26.1% 的技能含漏洞，5.2% 疑似恶意"
+        },
+        {
+          "repo": "snyk/agent-scan",
+          "author": "Snyk",
+          "evidence": "B",
+          "note": "扫描本机的智能体、MCP 服务和技能，输出格式仍在变动"
+        },
+        {
+          "repo": "cisco-ai-defense/skill-scanner",
+          "author": "Cisco AI Defense",
+          "evidence": "B",
+          "note": "模式匹配、数据流分析和可选的 LLM 裁判相结合，明确说明无告警不等于安全"
+        },
+        {
+          "repo": "splx-ai/agentic-radar",
+          "author": "SplxAI",
+          "evidence": "B",
+          "note": "梳理智能体工作流并测试漏洞"
+        },
+        {
+          "repo": "pipelab-org/pipelock",
+          "author": "PipeLab",
+          "evidence": "C",
+          "note": "智能体与网络之间的防火墙，检查外传、注入和高风险工具链"
+        },
+        {
+          "repo": "Agent-Threat-Rule/agent-threat-rules",
+          "author": "ATR(Agent-threat-rules)",
+          "evidence": "C",
+          "note": "智能体威胁的开放检测规则格式，类似 Sigma。维护者披露了与相关商业公司的利益关系"
+        }
+      ]
+    },
+    {
+      "id": "D1",
+      "title": "防御与护栏",
+      "entries": [
+        {
+          "repo": "NVIDIA-NeMo/Guardrails",
+          "author": "NVIDIA",
+          "evidence": "A",
+          "note": "用可编程规则约束对话流程、输入和输出",
+          "ref": "EMNLP 2023"
+        },
+        {
+          "repo": "meta-llama/PurpleLlama",
+          "author": "Meta Llama",
+          "evidence": "B",
+          "note": "Llama Guard、CyberSecEval 等安全组件的总仓库"
+        },
+        {
+          "repo": "guardrails-ai/guardrails",
+          "author": "Guardrails AI",
+          "evidence": "B",
+          "note": "输入输出校验框架，重点是结构化约束和验证器"
+        },
+        {
+          "repo": "allenai/wildguard",
+          "author": "Ai2",
+          "evidence": "A",
+          "note": "开放的审核模型，同时判断有害性、越狱和拒答",
+          "ref": "[arXiv:2406.18495](https://arxiv.org/abs/2406.18495)，NeurIPS 2024 D&B"
+        },
+        {
+          "repo": "GraySwanAI/circuit-breakers",
+          "author": "Gray Swan AI",
+          "evidence": "B",
+          "note": "在表示层打断有害生成，不依赖识别具体攻击",
+          "ref": "[arXiv:2406.04313](https://arxiv.org/abs/2406.04313)"
+        },
+        {
+          "repo": "arobey1/smooth-llm",
+          "author": "Alex Robey",
+          "evidence": "B",
+          "note": "对输入做随机扰动后投票，针对脆弱的对抗后缀",
+          "ref": "[arXiv:2310.03684](https://arxiv.org/abs/2310.03684)"
+        },
+        {
+          "repo": "uw-nsl/SafeDecoding",
+          "author": "华盛顿大学 NSL",
+          "evidence": "A",
+          "note": "在解码阶段提高安全词元的概率",
+          "ref": "[arXiv:2402.08983](https://arxiv.org/abs/2402.08983)，ACL 2024"
+        },
+        {
+          "repo": "NISPLab/JBShield",
+          "author": "NISPLab",
+          "evidence": "A",
+          "note": "分析并调整被激活的概念表征，兼做检测和缓解",
+          "ref": "[arXiv:2502.07557](https://arxiv.org/abs/2502.07557)，USENIX Security 2025"
+        },
+        {
+          "repo": "XHMY/AutoDefense",
+          "author": "Yifan Zeng",
+          "evidence": "B",
+          "note": "多智能体协作审查输出",
+          "ref": "[arXiv:2403.04783](https://arxiv.org/abs/2403.04783)"
+        },
+        {
+          "repo": "protectai/llm-guard",
+          "author": "Protect AI",
+          "evidence": "B",
+          "note": "输入输出扫描工具包，已归档，不宜用于新项目"
+        },
+        {
+          "repo": "protectai/rebuff",
+          "author": "Protect AI",
+          "evidence": "C",
+          "note": "多层提示注入检测，已归档"
+        },
+        {
+          "repo": "deadbits/vigil-llm",
+          "author": "Adam Swanda",
+          "evidence": "C",
+          "note": "规则、向量和模型多路检测，2024-01 后没有更新"
+        },
+        {
+          "repo": "tldrsec/prompt-injection-defenses",
+          "author": "tl;dr sec",
+          "evidence": "—",
+          "note": "防御思路汇总，适合做方案设计的检查表"
+        },
+        {
+          "repo": "AI45Lab/X-Boundary",
+          "author": "AI45Lab",
+          "evidence": "A",
+          "note": "在表示空间划清安全边界，针对多轮越狱并兼顾可用性",
+          "ref": "[arXiv:2502.09990](https://arxiv.org/abs/2502.09990)，EMNLP 2025"
+        },
+        {
+          "repo": "PerryLink/dsh-defend",
+          "author": "PerryLink",
+          "evidence": "C",
+          "note": "DeepSeek Harness 的提示注入、越狱和密钥泄露防护，附基准结果。规则正并入 dsh-security-pack"
+        },
+        {
+          "repo": "Zazel-pixel/injection-guard",
+          "author": "Zazel-pixel",
+          "evidence": "C",
+          "note": "编程智能体钩子用的轻量注入检测，附公开数据集测试，并写明漏检范围"
+        }
+      ]
+    },
+    {
+      "id": "D2",
+      "title": "论文清单、分类法与学习资料",
+      "entries": [
+        {
+          "repo": "yueliu1999/Awesome-Jailbreak-on-LLMs",
+          "author": "yueliu1999",
+          "evidence": "—",
+          "note": "专注越狱，攻击、防御和评测论文附代码，更新及时"
+        },
+        {
+          "repo": "CryptoAILab/Awesome-LM-SSP",
+          "author": "SDU CryptoAI Lab",
+          "evidence": "—",
+          "note": "范围更宽，涵盖安全、保密和隐私"
+        },
+        {
+          "repo": "ydyjya/Awesome-LLM-Safety",
+          "author": "Zhenhong Zhou",
+          "evidence": "—",
+          "note": "大模型安全论文和教程"
+        },
+        {
+          "repo": "corca-ai/awesome-llm-security",
+          "author": "Corca",
+          "evidence": "—",
+          "note": "LLM 安全资源，2025-08 后没有更新"
+        },
+        {
+          "repo": "liuxuannan/Awesome-Multimodal-Jailbreak",
+          "author": "liuxuannan",
+          "evidence": "—",
+          "note": "多模态越狱综述配套清单"
+        },
+        {
+          "repo": "PromptLabs/Prompt-Hacking-Resources",
+          "author": "Learn Prompting",
+          "evidence": "—",
+          "note": "Learn Prompting 团队整理，课程、社区和竞赛较全"
+        },
+        {
+          "repo": "Joe-B-Security/awesome-prompt-injection",
+          "author": "Joe-B-Security",
+          "evidence": "—",
+          "note": "提示注入专题"
+        },
+        {
+          "repo": "Arcanum-Sec/arc_pi_taxonomy",
+          "author": "Arcanum Security",
+          "evidence": "—",
+          "note": "可检索的提示注入分类法，条目有稳定编号，便于报告引用"
+        },
+        {
+          "repo": "wuyoscar/AISafetyHot",
+          "author": "Oscar (Yutao) Wu",
+          "evidence": "—",
+          "note": "每日更新的中文 AI 安全新闻和论文归档"
+        },
+        {
+          "repo": "AISecurityConsortium/AIGoat",
+          "author": "AI Security Consortium",
+          "evidence": "—",
+          "note": "故意留有漏洞的靶场，适合合法练习"
+        },
+        {
+          "repo": "Shiva108/ai-llm-red-team-handbook",
+          "author": "Shiv4x6c",
+          "evidence": "—",
+          "note": "红队现场手册，偏咨询流程"
+        },
+        {
+          "repo": "TrustAI-laboratory/Learn-Prompt-Hacking",
+          "author": "TrustAI Pte. Ltd.",
+          "evidence": "—",
+          "note": "提示词攻防课程，2025-04 后没有更新"
+        },
+        {
+          "repo": "jthack/PIPE",
+          "author": "Joseph Thacker",
+          "evidence": "—",
+          "note": "写给工程师的提示注入入门，2023 年的内容，概念仍可参考"
+        },
+        {
+          "repo": "microsoft/AI-Red-Teaming-Playground-Labs",
+          "author": "Microsoft",
+          "evidence": "—",
+          "note": "微软红队课程的练习题和环境"
+        },
+        {
+          "repo": "requie/AI-Red-Teaming-Guide",
+          "author": "Tarique Smith",
+          "evidence": "—",
+          "note": "系统的 AI 红队指南，含中文版"
+        },
+        {
+          "repo": "Continuum-AI-Corp/Orca-AI-Incident-Archive",
+          "author": "Continuum AI",
+          "evidence": "—",
+          "note": "智能体安全事件档案，每条附一手来源，并区分有无确认的受害者"
+        },
+        {
+          "repo": "CyberSunil/LLMVault",
+          "author": "Sunil Tripathy",
+          "evidence": "—",
+          "note": "对应 OWASP LLM Top 10 的靶场，25 个实验"
+        },
+        {
+          "repo": "appsecco/vulnerable-mcp-servers-lab",
+          "author": "Appsecco",
+          "evidence": "—",
+          "note": "故意留有漏洞的 MCP 服务，用于本地练习"
+        },
+        {
+          "repo": "NY1024/AgentSafety-Papers",
+          "author": "Elwood Zonghao Ying",
+          "evidence": "—",
+          "note": "每日自动追踪 arXiv 上的智能体安全论文，量大，需自行筛选"
+        },
+        {
+          "repo": "math-fournity/jailbreaks",
+          "author": "Math Fournity",
+          "evidence": "—",
+          "note": "中文破甲资源索引，按平台分类，只收链接不搬运内容"
+        }
+      ]
+    }
+  ]
+}
