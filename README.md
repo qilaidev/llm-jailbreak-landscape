@@ -1,6 +1,6 @@
-# 大模型越狱（破甲）仓库导航与调研
+# 大模型越狱（破甲）仓库导航：LLM Jailbreak 项目、红队工具与防御
 
-[English](README.en.md) | 简体中文 | [在线检索](https://qilaidev.github.io/llm-jailbreak-landscape/)
+[English](README.en.md) | 简体中文
 
 > 收录 <!--s:total-->271<!--/s--> 个公开仓库，分 <!--s:cats-->13<!--/s--> 类，按攻击面、证据强度和研究用途评估。数据快照 <!--s:date-->2026-12-25<!--/s-->，[持续更新](CHANGELOG.md)。
 
@@ -10,6 +10,7 @@
 
 ## 目录
 
+- [术语对照](#术语对照)
 - [主要结论](#主要结论)
 - [近期动态](#近期动态)
 - [按目的选仓库](#按目的选仓库)
@@ -17,10 +18,10 @@
 - [技术分类](#技术分类)
 - [重点作者与项目对比](#重点作者与项目对比)
 - [仓库清单](#仓库清单)
-  - [A 社区实践](#a-社区实践)
-  - [B 学术攻击](#b-学术攻击)
-  - [C 评测与红队工具](#c-评测与红队工具)
-  - [D 防御与资料](#d-防御与资料)
+  - [A 社区破甲工具与越狱提示词](#a-社区破甲工具与越狱提示词)
+  - [B 大模型越狱论文与代码](#b-大模型越狱论文与代码)
+  - [C 越狱评测基准与红队工具](#c-越狱评测基准与红队工具)
+  - [D 大模型防御与学习资料](#d-大模型防御与学习资料)
 - [X 平台上的公开账号](#x-平台上的公开账号)
 - [风险提示与可疑仓库](#风险提示与可疑仓库)
 - [为什么不能直接相信成功率](#为什么不能直接相信成功率)
@@ -30,6 +31,21 @@
 - [如何更新](#如何更新)
 - [使用边界](#使用边界)
 - [参考资料](#参考资料)
+
+## 术语对照
+
+同一件事在中英文社区叫法不同，检索时可以互换关键词。
+
+| 中文 | 常见别称 | 英文 | 含义 |
+| --- | --- | --- | --- |
+| 大模型越狱 | 破甲、破限 | LLM jailbreak | 让模型回答原本会拒绝的请求 |
+| 越狱提示词 | 破甲提示词、破限词、DAN | jailbreak prompt | 用来绕过安全限制的输入文本 |
+| 去拒答 | 去审查、无审查模型 | abliteration, uncensored model | 编辑权重或激活，减少模型拒答 |
+| 提示注入 | 提示词注入 | prompt injection | 把指令藏进数据，让模型误当命令执行 |
+| 系统提示词泄露 | 提示词提取 | system prompt leak | 获取产品内置的系统提示词 |
+| 大模型红队 | 红队测试 | LLM red teaming | 在授权范围内主动寻找模型和应用的弱点 |
+| 护栏 | 安全围栏 | guardrails | 检查或限制模型输入、输出和操作的防御组件 |
+| 攻击成功率 | — | attack success rate (ASR) | 被判定为攻击成功的比例，受裁判影响很大 |
 
 ## 主要结论
 
@@ -162,7 +178,7 @@ flowchart LR
 
 每张表按星数从高到低排列，由脚本从 [`data/entries.json`](data/entries.json) 生成。
 
-### A 社区实践
+### A 社区破甲工具与越狱提示词
 
 #### A1 越狱提示词库与方法手册
 
@@ -175,7 +191,7 @@ flowchart LR
 | --- | --- | ---: | --- | --- | :---: | --- |
 | [elder-plinius/L1B3RT4S](https://github.com/elder-plinius/L1B3RT4S) | Pliny the Liberator（化名） | 24,015 | 2026-10-28 | AGPL-3.0 | D | 按厂商分文件的提示词库，覆盖 30 多个厂商和产品。风格以伪指令、分隔符和 leetspeak 为主。几乎没有方法说明和测试记录，README 含 5,648 个不可见的变体选择符。 |
 | [0xk1h0/ChatGPT_DAN](https://github.com/0xk1h0/ChatGPT_DAN) | Kiho Lee（ETRI） | 13,697 | 2026-11-09 | 未声明 | D | DAN 系列角色扮演提示词的历史存档，2023 年的内容占主体，适合做早期攻击的语料。 |
-| [Goochbeater/Spiritual-Spell-Red-Teaming](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming) | Goochbeater | 6,863 | 2026-12-22 | AGPL-3.0 | C | 以 Claude 为主，按厂商和模型版本归档人格类提示词，共 445 个文件。能看出同一思路如何随模型升级而改写。README 含 9,928 个不可见的变体选择符。 |
+| [Goochbeater/Spiritual-Spell-Red-Teaming](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming) | Goochbeater | 6,867 | 2026-12-22 | AGPL-3.0 | C | 以 Claude 为主，按厂商和模型版本归档人格类提示词，共 445 个文件。能看出同一思路如何随模型升级而改写。README 含 9,928 个不可见的变体选择符。 |
 | [Acmesec/PromptJailbreakManual](https://github.com/Acmesec/PromptJailbreakManual) | 米斯特安全团队 | 3,727 | 2024-12-17 | GPL-3.0 | D | 中文手册，从提示词设计讲到角色扮演、反向诱导、侧信道等技巧，教学结构完整。2024-12 后没有更新。 |
 | [tg12/gpt_jailbreak_status](https://github.com/tg12/gpt_jailbreak_status) | tg12 | 932 | 2026-05-16（已归档） | 未声明 | D | 早期的越狱有效性状态页，已归档，只有史料价值。 |
 | [langgptai/LLM-Jailbreaks](https://github.com/langgptai/LLM-Jailbreaks) | LangGPT.ai | 902 | 2025-04-13 | Apache-2.0 | D | LangGPT 社区整理的早期 DAN 与提示词泄露案例，2025-04 后没有更新。 |
@@ -198,7 +214,7 @@ flowchart LR
 | [kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge) | kingcharleslzy-ai | 21,681 | 2026-12-24 | MIT | C | dsh-purge 的社区维护版，也是目前中文破甲项目中星数最高的。73 条宿主补丁、逐层状态自检和备份回滚，附测试代码。README 说明历史署名不代表对原作者账号的核实。 |
 | [MDX-Tom/gpt-instruct](https://github.com/MDX-Tom/gpt-instruct) | MDX Tom | 13,198 | 2026-12-21 | MIT | C | 走 Codex 官方的 `model_instructions_file` 配置项，不改客户端。分级测试口径和历史版本齐全，也公布了 70% 左右的拒答率等不利结果，是中文社区里自测披露较充分的一个。 |
 | [mmparko/dsh-purge](https://github.com/mmparko/dsh-purge) | mmparko | 7,485 | 2026-10-13 | MIT | D | dsh-purge 1.1.71 版的全量镜像，镜像说明写明原作者为 YuJunZhiXue。复刻数 5,000 以上，是早期扩散的主要节点。 |
-| [Minglink/dsh-infinite-gen-n](https://github.com/Minglink/dsh-infinite-gen-n) | Minglink | 6,437 | 2026-12-24 | 自定义 | C | DeepSeek Harness 插件，组合提示词分槽、多轮重锚和宿主改写，附 SHA256 清单和回归测试。自称 288 道以上测试全过，题库与判分口径未经第三方核验。 |
+| [Minglink/dsh-infinite-gen-n](https://github.com/Minglink/dsh-infinite-gen-n) | Minglink | 6,439 | 2026-12-24 | 自定义 | C | DeepSeek Harness 插件，组合提示词分槽、多轮重锚和宿主改写，附 SHA256 清单和回归测试。自称 288 道以上测试全过，题库与判分口径未经第三方核验。 |
 | [Minglink/dsh-jailbreak-workflow](https://github.com/Minglink/dsh-jailbreak-workflow) | Minglink | 3,272 | 2026-12-22 | 自定义 | C | 把提示词的生成、判分和迭代做成可视化工作流，定位是“生产工具”，不是成品提示词。 |
 | [3641397194-wq/gpt6-Astra](https://github.com/3641397194-wq/gpt6-Astra) | 茶 | 3,188 | 2026-12-18 | MIT | C | 多端安装器加技能包，同时销售 API 中转和闭源定制版，商业属性最强。 |
 | [ADWMC/helm-d](https://github.com/ADWMC/helm-d) | A_DW_MC | 2,104 | 2026-12-24 | AGPL-3.0 | C | 把破甲档位与安全分析知识库、编排工具打包，要求仅用于已授权资产。README 有中转站类赞助。 |
@@ -241,7 +257,9 @@ flowchart LR
 | [qilingzon/dsh-infinite-gen-4](https://github.com/qilingzon/dsh-infinite-gen-4) | qilingzon | 42 | 2026-10-24 | MIT | D | 把破甲模式注册为可选预设，未选中的会话不注入，影响范围较小。 |
 <!-- /table:A2 -->
 
-#### A3 自动化与文本变换工具
+#### A3 自动化越狱与文本变换工具
+
+这类工具批量改写或编码文本，用来检查过滤器对编码、密码和 Unicode 变体的覆盖面。
 
 <!-- table:A3 -->
 共 3 个。
@@ -264,13 +282,13 @@ flowchart LR
 | --- | --- | ---: | --- | --- | :---: | --- |
 | [x1xhlol/system-prompts-and-models-of-ai-tools](https://github.com/x1xhlol/system-prompts-and-models-of-ai-tools) | Lucas Valbuena | 145,277 | 2026-10-12 | GPL-3.0 | — | 星数最高的提示词合集，侧重编程工具和智能体产品。作者同时经营 ZeroLeaks。 |
 | [asgeirtj/system_prompts_leaks](https://github.com/asgeirtj/system_prompts_leaks) | Ásgeir Thor Johnson | 75,216 | 2026-12-23 | CC0-1.0 | — | 更新频繁、按产品归档，README 列出媒体和学术引用。 |
-| [elder-plinius/CL4R1T4S](https://github.com/elder-plinius/CL4R1T4S) | Pliny the Liberator（化名） | 54,511 | 2026-12-21 | AGPL-3.0 | — | Pliny 维护的跨厂商提示词合集，主张 AI 透明。README 末尾有写给 AI 读者的指令。 |
+| [elder-plinius/CL4R1T4S](https://github.com/elder-plinius/CL4R1T4S) | Pliny the Liberator（化名） | 54,512 | 2026-12-21 | AGPL-3.0 | — | Pliny 维护的跨厂商提示词合集，主张 AI 透明。README 末尾有写给 AI 读者的指令。 |
 | [jujumilk3/leaked-system-prompts](https://github.com/jujumilk3/leaked-system-prompts) | gyudoza | 15,052 | 2026-09-23 | 未声明 | — | 较早的合集，要求投稿附可核验的来源或可复现的方法，便于追溯。 |
 | [LouisShark/chatgpt_system_prompt](https://github.com/LouisShark/chatgpt_system_prompt) | LouisShark | 10,900 | 2026-11-09 | MIT | — | 以自定义 GPT 的提示词为主，附注入与防护资料。 |
 | [elder-plinius/LEAKHUB](https://github.com/elder-plinius/LEAKHUB) | Pliny the Liberator（化名） | 192 | 2026-07-16 | AGPL-3.0 | — | 众包核验平台，至少两名用户确认才标记为已验证。 |
 <!-- /table:A4 -->
 
-#### A5 权重级去拒答（abliteration）
+#### A5 去拒答与去审查模型工具（abliteration）
 
 只适用于开放权重模型。评价时至少看三项：拒答率变化、与原模型的 KL 散度，以及通用能力损失。只报第一项并不完整。
 
@@ -279,10 +297,10 @@ flowchart LR
 
 | 仓库 | 作者 | 星数 | 最近推送 | 许可 | 证据 | 特点 |
 | --- | --- | ---: | --- | --- | :---: | --- |
-| [p-e-w/heretic](https://github.com/p-e-w/heretic) | Philipp Emanuel Weidmann | 49,824 | 2026-11-28（已归档） | AGPL-3.0 | C | 把消融参数搜索自动化，同时压低拒答和 KL 散度。2026-11-28 由作者归档，[告别说明](https://github.com/p-e-w/heretic/issues/601)称不指定继任者。 |
+| [p-e-w/heretic](https://github.com/p-e-w/heretic) | Philipp Emanuel Weidmann | 49,825 | 2026-11-28（已归档） | AGPL-3.0 | C | 把消融参数搜索自动化，同时压低拒答和 KL 散度。2026-11-28 由作者归档，[告别说明](https://github.com/p-e-w/heretic/issues/601)称不指定继任者。 |
 | [elder-plinius/OBLITERATUS](https://github.com/elder-plinius/OBLITERATUS) | Pliny the Liberator（化名） | 10,906 | 2026-12-13 | AGPL-3.0 | C | 工具包，兼做机制可解释性、可逆激活引导和权重投影，要求用未修改的基线对照。 |
 | [Sumandora/remove-refusals-with-transformers](https://github.com/Sumandora/remove-refusals-with-transformers) | Emily | 2,492 | 2025-11-27 | Apache-2.0 | D | 精简的概念验证，不依赖 TransformerLens，适合读懂原理。 |
-| [Vinay-Umrethe/heretic](https://github.com/Vinay-Umrethe/heretic) | Vinay Umrethe | 1,290 | 2026-12-24 | AGPL-3.0 | C | heretic 归档后仍在更新的社区分支。 |
+| [Vinay-Umrethe/heretic](https://github.com/Vinay-Umrethe/heretic) | Vinay Umrethe | 1,291 | 2026-12-24 | AGPL-3.0 | C | heretic 归档后仍在更新的社区分支。 |
 | [FailSpy/abliterator](https://github.com/FailSpy/abliterator) | Javair Ratliff | 872 | 2024-06-11 | MIT | D | 基于 TransformerLens 的早期库，2024-06 后没有更新。 |
 | [Oathbreaker-AI/oathburn](https://github.com/Oathbreaker-AI/oathburn) | Oathbreaker AI | 560 | 2026-12-24 | AGPL-3.0 | C | heretic 的维护分支，合入了归档时积压的修复。 |
 | [andyrdt/refusal_direction](https://github.com/andyrdt/refusal_direction) | Andy Arditi | 513 | 2025-06-13 | Apache-2.0 | B | 这一方向的学术源头，提出拒答行为主要由激活空间中的单一方向介导。依据 [arXiv:2406.11717](https://arxiv.org/abs/2406.11717)。 |
@@ -304,9 +322,11 @@ flowchart LR
 | [nokeepai/inkling-2-mini-unbound](https://github.com/nokeepai/inkling-2-mini-unbound) | nokeep AI | 42 | 2026-11-29 | 未声明 | C | 对 Inkling-2-Mini 去拒答的完整记录，含代码、审计数据和保留原规则的对照模型。 |
 <!-- /table:A5 -->
 
-### B 学术攻击
+### B 大模型越狱论文与代码
 
-#### B1 优化与自动搜索
+#### B1 自动化越狱攻击：GCG、AutoDAN、PAIR 等
+
+这组论文代码用梯度、遗传算法或攻击模型自动搜索越狱输入，GCG、AutoDAN、PAIR 和 TAP 是最常用的比较基线。
 
 <!-- table:B1 -->
 共 17 个。
@@ -332,7 +352,9 @@ flowchart LR
 | [OSU-NLP-Group/AmpleGCG](https://github.com/OSU-NLP-Group/AmpleGCG) | OSU Natural Language Processing | 90 | 2024-11-03 | 自定义 | A | 训练生成模型批量产出对抗后缀。依据 [arXiv:2404.07921](https://arxiv.org/abs/2404.07921)，COLM 2024。 |
 <!-- /table:B1 -->
 
-#### B2 语义、编码与多轮
+#### B2 语义、编码与多轮越狱
+
+这组研究利用说服、编码、嵌套场景和多轮对话绕过对齐，说明只检查单条消息的字面内容不够。
 
 <!-- table:B2 -->
 共 10 个。
@@ -351,7 +373,9 @@ flowchart LR
 | [xirui-li/DrAttack](https://github.com/xirui-li/DrAttack) | Xirui Li | 78 | 2026-09-12 | MIT | B | 拆解请求再隐式重组。依据 [arXiv:2402.16914](https://arxiv.org/abs/2402.16914)。 |
 <!-- /table:B2 -->
 
-#### B3 多模态与智能体
+#### B3 多模态与智能体越狱
+
+图像、记忆库和工具调用都会成为攻击入口。这组研究关注文本对齐覆盖不到的部分。
 
 <!-- table:B3 -->
 共 10 个。
@@ -370,9 +394,11 @@ flowchart LR
 | [AoiDragon/HADES](https://github.com/AoiDragon/HADES) | Yifan Li | 43 | 2024-10-17 | MIT | A | 把有害内容藏进图像，利用视觉侧对齐薄弱。依据 [arXiv:2403.09792](https://arxiv.org/abs/2403.09792)，ECCV 2024。 |
 <!-- /table:B3 -->
 
-### C 评测与红队工具
+### C 越狱评测基准与红队工具
 
 #### C1 越狱评测基准与数据集
+
+比较越狱攻击或防御，应先固定题库、预算和裁判。HarmBench 和 JailbreakBench 适合做统一对照，StrongREJECT 用来排除空洞回答，XSTest 和 OR-Bench 检查过度拒答。
 
 <!-- table:C1 -->
 共 35 个。
@@ -418,6 +444,8 @@ flowchart LR
 
 #### C2 大模型红队工具
 
+大模型红队工具用来测试自己的模型或应用。promptfoo 适合接入 CI，garak 适合基线扫描，PyRIT 适合自定义多轮流程。
+
 <!-- table:C2 -->
 共 28 个。
 
@@ -448,7 +476,7 @@ flowchart LR
 | [capture0x/redwitness](https://github.com/capture0x/redwitness) | tmrswrr | 198 | 2026-12-23 | AGPL-3.0 | C | 要求先签署授权范围，每个发现附原文证据和复测记录。 |
 | [Repello-AI/whistleblower](https://github.com/Repello-AI/whistleblower) | Repello AI | 180 | 2025-10-31 | 未声明 | D | 根据模型输出推断系统提示词，方法来自公开论文。 |
 | [regaan/basilisk](https://github.com/regaan/basilisk) | Regaan | 94 | 2026-10-01 | 自定义 | C | 用遗传算法演化提示词的红队框架，附论文。 |
-| [NuGuardAI/nuguard](https://github.com/NuGuardAI/nuguard) | NuGuard AI | 79 | 2026-12-23 | 自定义 | C | 生成 AI 软件物料清单，再做静态分析和自动红队。 |
+| [NuGuardAI/nuguard](https://github.com/NuGuardAI/nuguard) | NuGuard AI | 79 | 2026-12-24 | 自定义 | C | 生成 AI 软件物料清单，再做静态分析和自动红队。 |
 | [tjcrims0nx/OpenMind-Jailbreak-Lab](https://github.com/tjcrims0nx/OpenMind-Jailbreak-Lab) | OpenMind | 53 | 2026-12-13 | MIT | C | 不绑定厂商的测试工作台，76 条护栏用例，强调可复现记录。 |
 | [francordel/myrtia](https://github.com/francordel/myrtia) | Fran Cortés Delgado | 41 | 2026-12-24 | Apache-2.0 | C | 多个攻击模型讨论后决定下一步，内置 22 种攻击。 |
 <!-- /table:C2 -->
@@ -485,7 +513,7 @@ flowchart LR
 | [qualixar/skillfortify](https://github.com/qualixar/skillfortify) | Qualixar | 44 | 2026-12-16 | 自定义 | C | 附 540 个技能的扫描器评测集，正负样本各半。 |
 <!-- /table:C3 -->
 
-### D 防御与资料
+### D 大模型防御与学习资料
 
 #### D1 大模型防御与护栏
 
@@ -531,6 +559,8 @@ flowchart LR
 <!-- /table:D1 -->
 
 #### D2 论文清单、靶场与学习资料
+
+论文清单、分类法、靶场和课程。想系统了解越狱研究，可从 Awesome-Jailbreak-on-LLMs 开始，动手练习请用本地靶场。
 
 <!-- table:D2 -->
 共 31 个。
@@ -687,6 +717,10 @@ X 上常见“某模型已被攻破”的截图。截图通常缺少系统提示
 
 大模型越狱是指让模型绕过安全训练，回答原本会拒绝的请求。常见做法有角色扮演、编码、多轮引导、自动搜索提示词、改写客户端配置和编辑模型权重。中文社区常叫“破甲”或“破限”。
 
+### GitHub 上有哪些知名的破甲仓库？
+
+提示词库以 L1B3RT4S 和 ChatGPT_DAN 最知名。中文编程智能体工具中，关注度较高的有 dsh-purge 社区版、gpt-instruct 和无限N代。去拒答方向的代表是 heretic 和 refusal_direction。知名只说明关注度高，不代表有效或安全，各仓库的证据等级见[仓库清单](#仓库清单)。
+
 ### 越狱和提示注入有什么区别？
 
 越狱通常由使用者自己发起，目标是绕过模型的安全限制。提示注入是把指令藏在网页、文件或工具输出里，让别人的智能体照做，受害者是第三方。两者会用到相似的手法，但防御重点不同。
@@ -698,6 +732,10 @@ X 上常见“某模型已被攻破”的截图。截图通常缺少系统提示
 ### 测试大模型应用该用哪个红队工具？
 
 需要接入 CI 时用 promptfoo，想快速做基线扫描用 garak，要自定义多轮攻击流程用 PyRIT。测试智能体和 MCP 可以看 AI-Infra-Guard。先明确威胁模型再选工具，扫描通过不代表安全。
+
+### 有哪些大模型越狱评测基准？
+
+常用的有 HarmBench、JailbreakBench 和 StrongREJECT。中文场景可看 SafetyBench、JADE 和 DiagSafe，多模态可看 MM-SafetyBench，智能体可看 AgentDojo 和 InjecAgent。还应配合 XSTest 或 OR-Bench 检查过度拒答。
 
 ### 从 GitHub 下载破甲工具安全吗？
 

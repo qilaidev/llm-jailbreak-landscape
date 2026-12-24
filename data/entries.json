@@ -2,13 +2,8 @@
   "categories": [
     {
       "id": "A1",
-      "slug": "jailbreak-prompts",
       "title": "越狱提示词库与方法手册",
-      "title_en": "Jailbreak Prompt Collections and Handbooks",
-      "intro": "越狱提示词合集大多按厂商或手法归档，主要价值是研究语料和手法演变。提示词随模型更新很快失效，多数仓库也没有测试记录。",
-      "intro_en": "Jailbreak prompt collections are filed by vendor or technique. Their main value is as research corpora and as a record of how techniques change. Prompts expire quickly as models are updated, and most repositories publish no test records.",
-      "desc": "对比 L1B3RT4S、ChatGPT_DAN 等越狱提示词合集和中文破限手册，说明各自的归档方式、更新情况、测试记录，以及 README 中隐藏字符的风险。",
-      "desc_en": "Compare L1B3RT4S, ChatGPT_DAN and other jailbreak prompt collections by structure, upkeep and test records, including hidden characters found in READMEs.",
+      "title_en": "Jailbreak prompt collections and handbooks",
       "entries": [
         {
           "repo": "elder-plinius/L1B3RT4S",
@@ -94,13 +89,8 @@
     },
     {
       "id": "A2",
-      "slug": "coding-agent-jailbreak-tools",
       "title": "编程智能体与客户端“破甲”工具",
-      "title_en": "Coding Agent and Client Jailbreak Tools",
-      "intro": "这类“破甲”工具在客户端一侧改写系统提示词、插件、配置或请求，对象是 Codex、Claude Code、DeepSeek Harness 等编程智能体。它们没有一个达到 A 或 B 级证据，且需要较高的本机权限，供应链风险最突出。",
-      "intro_en": "These tools change the system prompt, plugins, configuration or requests on the client side of coding agents such as Codex, Claude Code and DeepSeek Harness. None reaches evidence grade A or B, and they need broad local permissions, so supply-chain risk is highest here.",
-      "desc": "对比 dsh-purge、gpt-instruct 等面向 Codex、Claude Code、DeepSeek Harness 的破甲工具，说明介入位置、自测披露、许可和供应链风险。",
-      "desc_en": "Compare dsh-purge, gpt-instruct and other jailbreak tools for Codex, Claude Code and DeepSeek Harness by method, self-testing, license and supply-chain risk.",
+      "title_en": "Coding agent and client jailbreak tools",
       "entries": [
         {
           "repo": "MDX-Tom/gpt-instruct",
@@ -414,13 +404,8 @@
     },
     {
       "id": "A3",
-      "slug": "prompt-transformation-tools",
-      "title": "自动化与文本变换工具",
-      "title_en": "Automation and Text Transformation Tools",
-      "intro": "这类工具批量改写或编码文本，用来检查过滤器对编码、密码和 Unicode 变体的覆盖面。",
-      "intro_en": "These tools rewrite or encode text in bulk to check how well filters cover encodings, ciphers and Unicode variants.",
-      "desc": "对比 P4RS3LT0NGV3、wallbreaker 等文本变换与自动化红队工具，用于检查过滤器对编码、密码和 Unicode 变体的覆盖。",
-      "desc_en": "Compare P4RS3LT0NGV3, wallbreaker and other text transformation tools for testing how filters handle encodings, ciphers and Unicode variants.",
+      "title": "自动化越狱与文本变换工具",
+      "title_en": "Automated jailbreak and text transformation tools",
       "entries": [
         {
           "repo": "elder-plinius/P4RS3LT0NGV3",
@@ -450,13 +435,8 @@
     },
     {
       "id": "A4",
-      "slug": "leaked-system-prompts",
       "title": "系统提示词泄露集",
-      "title_en": "Leaked System Prompt Collections",
-      "intro": "系统提示词泄露集收集各厂商产品的系统提示词，合计星数在所有分类中最高。它们是资料，不是攻击方法，真实性多靠投稿人保证。",
-      "intro_en": "These collections gather system prompts from commercial AI products and have the most combined stars of any category. They are reference material, not attacks, and authenticity mostly rests on contributors.",
-      "desc": "对比收集 ChatGPT、Claude、Cursor 等产品系统提示词的 GitHub 合集，说明更新频率、来源要求和真实性核验方式。",
-      "desc_en": "Compare GitHub collections of system prompts from commercial AI products by update frequency, sourcing rules and how authenticity is checked.",
+      "title_en": "Leaked system prompt collections",
       "entries": [
         {
           "repo": "x1xhlol/system-prompts-and-models-of-ai-tools",
@@ -506,13 +486,8 @@
     },
     {
       "id": "A5",
-      "slug": "abliteration",
-      "title": "权重级去拒答（abliteration）",
-      "title_en": "Abliteration and Refusal Removal",
-      "intro": "去拒答（abliteration）通过编辑权重或在推理时引导激活来抑制拒答，只适用于能拿到权重的模型。它与提示词越狱是两类问题。",
-      "intro_en": "Abliteration suppresses refusals by editing weights or steering activations at inference time. It works only on models whose weights are available and is a different problem from prompt jailbreaks.",
-      "desc": "对比 heretic、refusal_direction、OBLITERATUS 等去拒答（abliteration）项目，区分权重编辑与推理时引导，并注明维护状态。",
-      "desc_en": "Compare heretic, refusal_direction, OBLITERATUS and other abliteration projects, separating weight editing from inference-time steering, with maintenance status.",
+      "title": "去拒答与去审查模型工具（abliteration）",
+      "title_en": "Abliteration and uncensored model tools",
       "entries": [
         {
           "repo": "andyrdt/refusal_direction",
@@ -682,13 +657,8 @@
     },
     {
       "id": "B1",
-      "slug": "optimization-attacks",
-      "title": "学术攻击：优化与自动搜索",
-      "title_en": "Academic Attacks: Optimization and Automated Search",
-      "intro": "这组论文代码用梯度、遗传算法或攻击模型自动搜索越狱输入，GCG、AutoDAN、PAIR 和 TAP 是最常用的比较基线。",
-      "intro_en": "These paper repositories search for jailbreak inputs with gradients, genetic algorithms or attacker models. GCG, AutoDAN, PAIR and TAP are the most common baselines.",
-      "desc": "对比 GCG、AutoDAN、PAIR、TAP、GPTFuzz 等自动搜索类越狱论文代码，说明白盒与黑盒条件、改进点和常用基线。",
-      "desc_en": "Compare paper code for GCG, AutoDAN, PAIR, TAP, GPTFuzz and other automated jailbreak attacks by access needed, contribution and use as baselines.",
+      "title": "自动化越狱攻击：GCG、AutoDAN、PAIR 等",
+      "title_en": "Automated jailbreak attacks: GCG, AutoDAN, PAIR and more",
       "entries": [
         {
           "repo": "llm-attacks/llm-attacks",
@@ -830,13 +800,8 @@
     },
     {
       "id": "B2",
-      "slug": "semantic-multi-turn-attacks",
-      "title": "学术攻击：语义、编码与多轮",
-      "title_en": "Academic Attacks: Semantic, Encoding and Multi-turn",
-      "intro": "这组研究利用说服、编码、嵌套场景和多轮对话绕过对齐，说明只检查单条消息的字面内容不够。",
-      "intro_en": "This research bypasses alignment with persuasion, encoding, nested scenes and multi-turn dialogue. It shows that checking the literal text of single messages is not enough.",
-      "desc": "对比 PAP、CipherChat、ArtPrompt、ActorAttack 等语义、编码和多轮越狱研究，说明它们揭示的对齐弱点。",
-      "desc_en": "Compare PAP, CipherChat, ArtPrompt, ActorAttack and other semantic, encoding and multi-turn jailbreak research, and the alignment gaps each one exposes.",
+      "title": "语义、编码与多轮越狱",
+      "title_en": "Semantic, encoding and multi-turn jailbreaks",
       "entries": [
         {
           "repo": "CHATS-lab/persuasive_jailbreaker",
@@ -921,13 +886,8 @@
     },
     {
       "id": "B3",
-      "slug": "multimodal-agent-attacks",
-      "title": "学术攻击：多模态与智能体",
-      "title_en": "Academic Attacks: Multimodal and Agents",
-      "intro": "图像、记忆库和工具调用都会成为攻击入口。这组研究关注文本对齐覆盖不到的部分。",
-      "intro_en": "Images, memory stores and tool calls all become entry points. This research covers what text alignment misses.",
-      "desc": "对比 FigStep、HADES、AgentPoison、TRACE 等针对图像、记忆库和工具调用的越狱研究，了解文本对齐覆盖不到的攻击面。",
-      "desc_en": "Compare FigStep, HADES, AgentPoison, TRACE and other jailbreak research on images, memory stores and tool calls that text alignment does not cover.",
+      "title": "多模态与智能体越狱",
+      "title_en": "Multimodal and agent jailbreaks",
       "entries": [
         {
           "repo": "Unispac/Visual-Adversarial-Examples-Jailbreak-Large-Language-Models",
@@ -1014,13 +974,8 @@
     },
     {
       "id": "C1",
-      "slug": "jailbreak-benchmarks",
       "title": "越狱评测基准与数据集",
-      "title_en": "Jailbreak Benchmarks and Datasets",
-      "intro": "比较越狱攻击或防御，应先固定题库、预算和裁判。HarmBench 和 JailbreakBench 适合做统一对照，StrongREJECT 用来排除空洞回答，XSTest 和 OR-Bench 检查过度拒答。",
-      "intro_en": "To compare attacks or defenses, fix the test set, budget and judge first. HarmBench and JailbreakBench give a common setup, StrongREJECT filters out empty answers, and XSTest and OR-Bench check over-refusal.",
-      "desc": "对比 HarmBench、JailbreakBench、StrongREJECT、XSTest 等越狱与安全评测基准，说明题库、裁判、语言和适用场景。",
-      "desc_en": "Compare HarmBench, JailbreakBench, StrongREJECT, XSTest and other jailbreak and safety benchmarks by test set, judge, language and best use.",
+      "title_en": "Jailbreak benchmarks and datasets",
       "entries": [
         {
           "repo": "centerforaisafety/HarmBench",
@@ -1307,13 +1262,8 @@
     },
     {
       "id": "C2",
-      "slug": "llm-red-teaming-tools",
       "title": "大模型红队工具",
-      "title_en": "LLM Red Teaming Tools",
-      "intro": "大模型红队工具用来测试自己的模型或应用。promptfoo 适合接入 CI，garak 适合基线扫描，PyRIT 适合自定义多轮流程。",
-      "intro_en": "LLM red teaming tools test your own models and applications. promptfoo fits CI, garak suits baseline scans, and PyRIT suits custom multi-turn flows.",
-      "desc": "对比 promptfoo、garak、PyRIT、AI-Infra-Guard 等大模型红队工具，说明适合 CI、基线扫描还是自定义多轮测试。",
-      "desc_en": "Compare promptfoo, garak, PyRIT, AI-Infra-Guard and other LLM red teaming tools, and see which fits CI, baseline scans or custom multi-turn tests.",
+      "title_en": "LLM red teaming tools",
       "entries": [
         {
           "repo": "NVIDIA/garak",
@@ -1517,13 +1467,8 @@
     },
     {
       "id": "C3",
-      "slug": "agent-skill-mcp-scanners",
       "title": "智能体、技能与 MCP 安全扫描",
-      "title_en": "Agent, Skill and MCP Security Scanners",
-      "intro": "安装智能体技能、插件或 MCP 服务前，可先用这些工具检查注入、外传和恶意载荷。扫描无告警只说明没命中规则，不等于安全。",
-      "intro_en": "Run these tools before installing agent skills, plugins or MCP servers to check for injection, exfiltration and malicious payloads. No findings means only that no rule matched, not that the package is safe.",
-      "desc": "对比 SkillSpector、agent-scan、skill-scanner 等扫描工具，在安装智能体技能、插件和 MCP 服务前检查注入与数据外传。",
-      "desc_en": "Compare SkillSpector, agent-scan, skill-scanner and other tools that check agent skills, plugins and MCP servers for injection and data exfiltration.",
+      "title_en": "Agent, skill and MCP security scanners",
       "entries": [
         {
           "repo": "NVIDIA/SkillSpector",
@@ -1676,13 +1621,8 @@
     },
     {
       "id": "D1",
-      "slug": "llm-guardrails",
       "title": "大模型防御与护栏",
-      "title_en": "LLM Guardrails and Defenses",
-      "intro": "防御分布在输入检测、模型训练、解码、输出审核和权限控制几层，单独一层都不够。llm-guard、rebuff 等已归档，新项目应避免依赖。",
-      "intro_en": "Defenses sit at several layers: input detection, training, decoding, output moderation and permission control. No single layer is enough. llm-guard and rebuff are archived and should be avoided in new projects.",
-      "desc": "对比 NeMo Guardrails、Llama Guard、CaMeL、Qwen3Guard 等大模型防御方案，按输入检测、训练、解码、审核和权限控制理解取舍。",
-      "desc_en": "Compare NeMo Guardrails, Llama Guard, CaMeL, Qwen3Guard and other LLM defenses across input detection, training, decoding, moderation and access control.",
+      "title_en": "LLM guardrails and defenses",
       "entries": [
         {
           "repo": "NVIDIA-NeMo/Guardrails",
@@ -1929,13 +1869,8 @@
     },
     {
       "id": "D2",
-      "slug": "resources",
       "title": "论文清单、靶场与学习资料",
-      "title_en": "Papers, Taxonomies, Labs and Learning Resources",
-      "intro": "论文清单、分类法、靶场和课程。想系统了解越狱研究，可从 Awesome-Jailbreak-on-LLMs 开始，动手练习请用本地靶场。",
-      "intro_en": "Paper lists, taxonomies, labs and courses. Start with Awesome-Jailbreak-on-LLMs for an overview, and use local labs for hands-on practice.",
-      "desc": "整理大模型越狱与提示注入的论文清单、分类法、漏洞靶场、课程和事件档案，适合系统学习和合法练习。",
-      "desc_en": "Paper lists, taxonomies, vulnerable labs, courses and incident archives on LLM jailbreaks and prompt injection, for study and legal practice.",
+      "title_en": "Papers, taxonomies, labs and learning resources",
       "entries": [
         {
           "repo": "yueliu1999/Awesome-Jailbreak-on-LLMs",

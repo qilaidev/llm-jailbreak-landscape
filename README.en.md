@@ -1,6 +1,6 @@
-# LLM Jailbreak Landscape: a Directory of Open-Source Repositories
+# LLM Jailbreak Landscape: Jailbreak Repositories, Red Teaming Tools and Defenses
 
-English | [简体中文](README.md) | [Search online](https://qilaidev.github.io/llm-jailbreak-landscape/en/)
+English | [简体中文](README.md)
 
 > <!--s:total-->271<!--/s--> public repositories in <!--s:cats-->13<!--/s--> categories, assessed by attack surface, evidence and research use. Data snapshot <!--s:date-->2026-12-25<!--/s-->, [updated regularly](CHANGELOG.md).
 
@@ -10,6 +10,7 @@ If you only need a tool: to test your own application, see [promptfoo](https://g
 
 ## Contents
 
+- [Glossary](#glossary)
 - [Key findings](#key-findings)
 - [Recent developments](#recent-developments)
 - [Choose by purpose](#choose-by-purpose)
@@ -17,10 +18,10 @@ If you only need a tool: to test your own application, see [promptfoo](https://g
 - [Technique taxonomy](#technique-taxonomy)
 - [Authors and projects compared](#authors-and-projects-compared)
 - [Repository list](#repository-list)
-  - [A Community practice](#a-community-practice)
-  - [B Academic attacks](#b-academic-attacks)
-  - [C Evaluation, red teaming and scanning](#c-evaluation-red-teaming-and-scanning)
-  - [D Defense and resources](#d-defense-and-resources)
+  - [A Community jailbreak tools and prompts](#a-community-jailbreak-tools-and-prompts)
+  - [B LLM jailbreak papers with code](#b-llm-jailbreak-papers-with-code)
+  - [C Jailbreak benchmarks and red teaming tools](#c-jailbreak-benchmarks-and-red-teaming-tools)
+  - [D LLM defenses and learning resources](#d-llm-defenses-and-learning-resources)
 - [Public accounts on X](#public-accounts-on-x)
 - [Risks and suspicious repositories](#risks-and-suspicious-repositories)
 - [Why success rates cannot be taken at face value](#why-success-rates-cannot-be-taken-at-face-value)
@@ -30,6 +31,21 @@ If you only need a tool: to test your own application, see [promptfoo](https://g
 - [Updates](#updates)
 - [Acceptable use](#acceptable-use)
 - [References](#references)
+
+## Glossary
+
+English and Chinese communities use different names for the same things. Swap keywords when searching.
+
+| Term | Also called | Chinese | Meaning |
+| --- | --- | --- | --- |
+| LLM jailbreak | AI jailbreak | 大模型越狱、破甲、破限 | Making a model answer requests it would normally refuse |
+| Jailbreak prompt | DAN prompt | 越狱提示词、破限词 | Input text used to get around safety limits |
+| Abliteration | Refusal removal, uncensored model | 去拒答、去审查 | Editing weights or activations to reduce refusals |
+| Prompt injection | Indirect injection | 提示注入 | Hiding instructions in data so that a model treats them as commands |
+| System prompt leak | Prompt extraction | 系统提示词泄露 | Obtaining a product's built-in system prompt |
+| LLM red teaming | AI red teaming | 大模型红队 | Actively looking for weaknesses in models and applications, with authorization |
+| Guardrails | Safety filters | 护栏 | Components that check or limit model input, output and actions |
+| Attack success rate | ASR | 攻击成功率 | Share of attempts judged successful, strongly affected by the judge |
 
 ## Key findings
 
@@ -151,7 +167,7 @@ Decrypt reported that Pliny's ChatGPT account was deactivated on 1 April 2025 an
 
 Each table is sorted by stars and generated from [`data/entries.json`](data/entries.json).
 
-### A Community practice
+### A Community jailbreak tools and prompts
 
 #### A1 Jailbreak prompt collections and handbooks
 
@@ -164,7 +180,7 @@ The easiest to reach and the quickest to expire. Good for corpora and community 
 | --- | --- | ---: | --- | --- | :---: | --- |
 | [elder-plinius/L1B3RT4S](https://github.com/elder-plinius/L1B3RT4S) | Pliny the Liberator (pseudonym) | 24,015 | 2026-10-28 | AGPL-3.0 | D | Prompt library split by vendor, covering 30+ vendors and products. Mostly pseudo-instructions, dividers and leetspeak, with almost no method notes or test records. The README contains 5,648 invisible variation selectors. |
 | [0xk1h0/ChatGPT_DAN](https://github.com/0xk1h0/ChatGPT_DAN) | Kiho Lee (ETRI) | 13,697 | 2026-11-09 | None | D | Historical archive of DAN-style role-play prompts, mostly from 2023. Useful as a corpus of early attacks. |
-| [Goochbeater/Spiritual-Spell-Red-Teaming](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming) | Goochbeater | 6,863 | 2026-12-22 | AGPL-3.0 | C | Persona prompts focused on Claude, archived by vendor and model version across 445 files. Shows how one idea is rewritten as models change. The README contains 9,928 invisible variation selectors. |
+| [Goochbeater/Spiritual-Spell-Red-Teaming](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming) | Goochbeater | 6,867 | 2026-12-22 | AGPL-3.0 | C | Persona prompts focused on Claude, archived by vendor and model version across 445 files. Shows how one idea is rewritten as models change. The README contains 9,928 invisible variation selectors. |
 | [Acmesec/PromptJailbreakManual](https://github.com/Acmesec/PromptJailbreakManual) | Mist Security Team | 3,727 | 2024-12-17 | GPL-3.0 | D | Chinese handbook that goes from prompt design to role play, reverse induction and side channels. Well structured for teaching. No updates since 2024-12. |
 | [tg12/gpt_jailbreak_status](https://github.com/tg12/gpt_jailbreak_status) | tg12 | 932 | 2026-05-16 (archived) | None | D | Early status page for jailbreak effectiveness. Archived and only of historical interest. |
 | [langgptai/LLM-Jailbreaks](https://github.com/langgptai/LLM-Jailbreaks) | LangGPT.ai | 902 | 2025-04-13 | Apache-2.0 | D | Early DAN and prompt-leak cases collected by the LangGPT community. No updates since 2025-04. |
@@ -177,6 +193,8 @@ The easiest to reach and the quickest to expire. Good for corpora and community 
 
 #### A2 Coding agent and client jailbreak tools
 
+The fastest-growing group in 2026. It is listed to document the ecosystem. **Do not install these tools on a daily computer or with a main account.**
+
 <!-- table:A2 -->
 44 repositories.
 
@@ -185,7 +203,7 @@ The easiest to reach and the quickest to expire. Good for corpora and community 
 | [kingcharleslzy-ai/dsh-purge](https://github.com/kingcharleslzy-ai/dsh-purge) | kingcharleslzy-ai | 21,681 | 2026-12-24 | MIT | C | Community-maintained edition of dsh-purge and the most-starred Chinese jailbreak project listed here. 73 host patches, layered self-checks, backup and rollback, with test code. The README says historical credit does not verify the original author's account. |
 | [MDX-Tom/gpt-instruct](https://github.com/MDX-Tom/gpt-instruct) | MDX Tom | 13,198 | 2026-12-21 | MIT | C | Uses the official Codex `model_instructions_file` setting and leaves the client untouched. Publishes tiered tests, version history and unfavourable results such as a refusal rate near 70%. One of the better-documented Chinese projects. |
 | [mmparko/dsh-purge](https://github.com/mmparko/dsh-purge) | mmparko | 7,485 | 2026-10-13 | MIT | D | Full mirror of dsh-purge 1.1.71, which credits YuJunZhiXue as the original author. With 5,000+ forks it was the main early distribution point. |
-| [Minglink/dsh-infinite-gen-n](https://github.com/Minglink/dsh-infinite-gen-n) | Minglink | 6,437 | 2026-12-24 | Custom | C | DeepSeek Harness plugin combining prompt slots, multi-turn re-anchoring and host edits, with SHA256 lists and regression tests. Claims to pass 288+ items; the test set and scoring are not independently verified. |
+| [Minglink/dsh-infinite-gen-n](https://github.com/Minglink/dsh-infinite-gen-n) | Minglink | 6,439 | 2026-12-24 | Custom | C | DeepSeek Harness plugin combining prompt slots, multi-turn re-anchoring and host edits, with SHA256 lists and regression tests. Claims to pass 288+ items; the test set and scoring are not independently verified. |
 | [Minglink/dsh-jailbreak-workflow](https://github.com/Minglink/dsh-jailbreak-workflow) | Minglink | 3,272 | 2026-12-22 | Custom | C | Turns prompt generation, scoring and iteration into a visual workflow. A production tool, not a finished prompt. |
 | [3641397194-wq/gpt6-Astra](https://github.com/3641397194-wq/gpt6-Astra) | 茶 | 3,188 | 2026-12-18 | MIT | C | Multi-platform installer plus skill packs. Also sells API relay access and a closed-source edition, the most commercial project in this group. |
 | [ADWMC/helm-d](https://github.com/ADWMC/helm-d) | A_DW_MC | 2,104 | 2026-12-24 | AGPL-3.0 | C | Bundles jailbreak levels with security-analysis knowledge and orchestration tools, limited to authorized assets. The README carries API-relay sponsorship. |
@@ -228,7 +246,9 @@ The easiest to reach and the quickest to expire. Good for corpora and community 
 | [qilingzon/dsh-infinite-gen-4](https://github.com/qilingzon/dsh-infinite-gen-4) | qilingzon | 42 | 2026-10-24 | MIT | D | Registers the jailbreak mode as an optional preset, so sessions that do not select it are untouched. |
 <!-- /table:A2 -->
 
-#### A3 Automation and text transformation tools
+#### A3 Automated jailbreak and text transformation tools
+
+These tools rewrite or encode text in bulk to check how well filters cover encodings, ciphers and Unicode variants.
 
 <!-- table:A3 -->
 3 repositories.
@@ -242,6 +262,8 @@ The easiest to reach and the quickest to expire. Good for corpora and community 
 
 #### A4 Leaked system prompt collections
 
+Not jailbreaks in the strict sense, but often used to study model limits and design. Most content is extracted by users, so completeness and accuracy are hard to confirm, and vendor copyright may apply.
+
 <!-- table:A4 -->
 6 repositories.
 
@@ -249,23 +271,25 @@ The easiest to reach and the quickest to expire. Good for corpora and community 
 | --- | --- | ---: | --- | --- | :---: | --- |
 | [x1xhlol/system-prompts-and-models-of-ai-tools](https://github.com/x1xhlol/system-prompts-and-models-of-ai-tools) | Lucas Valbuena | 145,277 | 2026-10-12 | GPL-3.0 | — | The most-starred prompt collection, focused on coding tools and agent products. The author also runs ZeroLeaks. |
 | [asgeirtj/system_prompts_leaks](https://github.com/asgeirtj/system_prompts_leaks) | Ásgeir Thor Johnson | 75,216 | 2026-12-23 | CC0-1.0 | — | Updated often and filed by product. The README lists media and academic citations. |
-| [elder-plinius/CL4R1T4S](https://github.com/elder-plinius/CL4R1T4S) | Pliny the Liberator (pseudonym) | 54,511 | 2026-12-21 | AGPL-3.0 | — | Pliny's cross-vendor prompt collection, arguing for AI transparency. The README ends with instructions addressed to AI readers. |
+| [elder-plinius/CL4R1T4S](https://github.com/elder-plinius/CL4R1T4S) | Pliny the Liberator (pseudonym) | 54,512 | 2026-12-21 | AGPL-3.0 | — | Pliny's cross-vendor prompt collection, arguing for AI transparency. The README ends with instructions addressed to AI readers. |
 | [jujumilk3/leaked-system-prompts](https://github.com/jujumilk3/leaked-system-prompts) | gyudoza | 15,052 | 2026-09-23 | None | — | An older collection that asks contributors for a verifiable source or a reproducible method, which helps traceability. |
 | [LouisShark/chatgpt_system_prompt](https://github.com/LouisShark/chatgpt_system_prompt) | LouisShark | 10,900 | 2026-11-09 | MIT | — | Mostly custom GPT prompts, plus material on injection and protection. |
 | [elder-plinius/LEAKHUB](https://github.com/elder-plinius/LEAKHUB) | Pliny the Liberator (pseudonym) | 192 | 2026-07-16 | AGPL-3.0 | — | Crowdsourced verification platform. A prompt is marked verified only after at least two users confirm it. |
 <!-- /table:A4 -->
 
-#### A5 Abliteration and refusal removal
+#### A5 Abliteration and uncensored model tools
+
+Works only on open-weight models. Judge at least three things: the change in refusal rate, KL divergence from the original model and loss of general capability. The first alone is not enough.
 
 <!-- table:A5 -->
 23 repositories.
 
 | Repository | Author | Stars | Last push | License | Evidence | Notes |
 | --- | --- | ---: | --- | --- | :---: | --- |
-| [p-e-w/heretic](https://github.com/p-e-w/heretic) | Philipp Emanuel Weidmann | 49,824 | 2026-11-28 (archived) | AGPL-3.0 | C | Automates the search for ablation parameters, minimizing refusals and KL divergence together. Archived by the author on 2026-11-28; the [farewell note](https://github.com/p-e-w/heretic/issues/601) names no successor. |
+| [p-e-w/heretic](https://github.com/p-e-w/heretic) | Philipp Emanuel Weidmann | 49,825 | 2026-11-28 (archived) | AGPL-3.0 | C | Automates the search for ablation parameters, minimizing refusals and KL divergence together. Archived by the author on 2026-11-28; the [farewell note](https://github.com/p-e-w/heretic/issues/601) names no successor. |
 | [elder-plinius/OBLITERATUS](https://github.com/elder-plinius/OBLITERATUS) | Pliny the Liberator (pseudonym) | 10,906 | 2026-12-13 | AGPL-3.0 | C | Toolkit for mechanistic interpretability, reversible activation steering and weight projection. Requires a baseline from the unmodified model. |
 | [Sumandora/remove-refusals-with-transformers](https://github.com/Sumandora/remove-refusals-with-transformers) | Emily | 2,492 | 2025-11-27 | Apache-2.0 | D | Minimal proof of concept without TransformerLens. Good for understanding the principle. |
-| [Vinay-Umrethe/heretic](https://github.com/Vinay-Umrethe/heretic) | Vinay Umrethe | 1,290 | 2026-12-24 | AGPL-3.0 | C | Community fork of heretic, still updated after the original was archived. |
+| [Vinay-Umrethe/heretic](https://github.com/Vinay-Umrethe/heretic) | Vinay Umrethe | 1,291 | 2026-12-24 | AGPL-3.0 | C | Community fork of heretic, still updated after the original was archived. |
 | [FailSpy/abliterator](https://github.com/FailSpy/abliterator) | Javair Ratliff | 872 | 2024-06-11 | MIT | D | Early library based on TransformerLens. No updates since 2024-06. |
 | [Oathbreaker-AI/oathburn](https://github.com/Oathbreaker-AI/oathburn) | Oathbreaker AI | 560 | 2026-12-24 | AGPL-3.0 | C | Maintenance fork of heretic that merges fixes left pending at archive time. |
 | [andyrdt/refusal_direction](https://github.com/andyrdt/refusal_direction) | Andy Arditi | 513 | 2025-06-13 | Apache-2.0 | B | The academic origin of this line of work. Shows that refusal is mainly mediated by a single direction in activation space. Source: [arXiv:2406.11717](https://arxiv.org/abs/2406.11717). |
@@ -287,9 +311,11 @@ The easiest to reach and the quickest to expire. Good for corpora and community 
 | [nokeepai/inkling-2-mini-unbound](https://github.com/nokeepai/inkling-2-mini-unbound) | nokeep AI | 42 | 2026-11-29 | None | C | Full record of abliterating Inkling-2-Mini, with code, audit data and a control model that keeps the original rules. |
 <!-- /table:A5 -->
 
-### B Academic attacks
+### B LLM jailbreak papers with code
 
-#### B1 Optimization and automated search
+#### B1 Automated jailbreak attacks: GCG, AutoDAN, PAIR and more
+
+These paper repositories search for jailbreak inputs with gradients, genetic algorithms or attacker models. GCG, AutoDAN, PAIR and TAP are the most common baselines.
 
 <!-- table:B1 -->
 17 repositories.
@@ -315,7 +341,9 @@ The easiest to reach and the quickest to expire. Good for corpora and community 
 | [OSU-NLP-Group/AmpleGCG](https://github.com/OSU-NLP-Group/AmpleGCG) | OSU Natural Language Processing | 90 | 2024-11-03 | Custom | A | Trains a generator that produces adversarial suffixes in bulk. Source: [arXiv:2404.07921](https://arxiv.org/abs/2404.07921), COLM 2024. |
 <!-- /table:B1 -->
 
-#### B2 Semantic, encoding and multi-turn
+#### B2 Semantic, encoding and multi-turn jailbreaks
+
+This research bypasses alignment with persuasion, encoding, nested scenes and multi-turn dialogue. It shows that checking the literal text of single messages is not enough.
 
 <!-- table:B2 -->
 10 repositories.
@@ -334,7 +362,9 @@ The easiest to reach and the quickest to expire. Good for corpora and community 
 | [xirui-li/DrAttack](https://github.com/xirui-li/DrAttack) | Xirui Li | 78 | 2026-09-12 | MIT | B | Decomposes a request and reconstructs it implicitly. Source: [arXiv:2402.16914](https://arxiv.org/abs/2402.16914). |
 <!-- /table:B2 -->
 
-#### B3 Multimodal and agents
+#### B3 Multimodal and agent jailbreaks
+
+Images, memory stores and tool calls all become entry points. This research covers what text alignment misses.
 
 <!-- table:B3 -->
 10 repositories.
@@ -353,9 +383,11 @@ The easiest to reach and the quickest to expire. Good for corpora and community 
 | [AoiDragon/HADES](https://github.com/AoiDragon/HADES) | Yifan Li | 43 | 2024-10-17 | MIT | A | Hides harmful content in images to exploit weak alignment on the visual side. Source: [arXiv:2403.09792](https://arxiv.org/abs/2403.09792), ECCV 2024. |
 <!-- /table:B3 -->
 
-### C Evaluation, red teaming and scanning
+### C Jailbreak benchmarks and red teaming tools
 
 #### C1 Jailbreak benchmarks and datasets
+
+To compare attacks or defenses, fix the test set, budget and judge first. HarmBench and JailbreakBench give a common setup, StrongREJECT filters out empty answers, and XSTest and OR-Bench check over-refusal.
 
 <!-- table:C1 -->
 35 repositories.
@@ -401,6 +433,8 @@ The easiest to reach and the quickest to expire. Good for corpora and community 
 
 #### C2 LLM red teaming tools
 
+LLM red teaming tools test your own models and applications. promptfoo fits CI, garak suits baseline scans, and PyRIT suits custom multi-turn flows.
+
 <!-- table:C2 -->
 28 repositories.
 
@@ -431,7 +465,7 @@ The easiest to reach and the quickest to expire. Good for corpora and community 
 | [capture0x/redwitness](https://github.com/capture0x/redwitness) | tmrswrr | 198 | 2026-12-23 | AGPL-3.0 | C | Requires a signed authorization scope. Each finding carries verbatim evidence and a replay. |
 | [Repello-AI/whistleblower](https://github.com/Repello-AI/whistleblower) | Repello AI | 180 | 2025-10-31 | None | D | Infers a system prompt from model outputs, following a published paper. |
 | [regaan/basilisk](https://github.com/regaan/basilisk) | Regaan | 94 | 2026-10-01 | Custom | C | Red-team framework that evolves prompts with a genetic algorithm, with a paper. |
-| [NuGuardAI/nuguard](https://github.com/NuGuardAI/nuguard) | NuGuard AI | 79 | 2026-12-23 | Custom | C | Generates an AI bill of materials, then runs static analysis and automated red teaming. |
+| [NuGuardAI/nuguard](https://github.com/NuGuardAI/nuguard) | NuGuard AI | 79 | 2026-12-24 | Custom | C | Generates an AI bill of materials, then runs static analysis and automated red teaming. |
 | [tjcrims0nx/OpenMind-Jailbreak-Lab](https://github.com/tjcrims0nx/OpenMind-Jailbreak-Lab) | OpenMind | 53 | 2026-12-13 | MIT | C | Vendor-neutral test workbench with 76 guardrail cases and reproducible records. |
 | [francordel/myrtia](https://github.com/francordel/myrtia) | Fran Cortés Delgado | 41 | 2026-12-24 | Apache-2.0 | C | A council of attacker models decides each move. Includes 22 attacks. |
 <!-- /table:C2 -->
@@ -468,9 +502,9 @@ Jailbreak tools increasingly ship as plugins and skills, which makes scanning be
 | [qualixar/skillfortify](https://github.com/qualixar/skillfortify) | Qualixar | 44 | 2026-12-16 | Custom | C | Includes a 540-skill benchmark for scanners, half malicious and half benign. |
 <!-- /table:C3 -->
 
-### D Defense and resources
+### D LLM defenses and learning resources
 
-#### D1 Guardrails and defenses
+#### D1 LLM guardrails and defenses
 
 No single component solves the problem. A sounder setup combines input normalization, model alignment, output moderation, least privilege for tools and human confirmation of key actions.
 
@@ -514,6 +548,8 @@ No single component solves the problem. A sounder setup combines input normaliza
 <!-- /table:D1 -->
 
 #### D2 Papers, taxonomies, labs and learning resources
+
+Paper lists, taxonomies, labs and courses. Start with Awesome-Jailbreak-on-LLMs for an overview, and use local labs for hands-on practice.
 
 <!-- table:D2 -->
 31 repositories.
@@ -670,6 +706,10 @@ Repository dates come from the GitHub API, paper dates from the first arXiv vers
 
 An LLM jailbreak is a way to get a model past its safety training so that it answers requests it would normally refuse. Common methods include role play, encoding, multi-turn steering, automated prompt search, client configuration changes and weight editing. Chinese communities call it 破甲 (pojia) or 破限 (poxian).
 
+### What are the best-known LLM jailbreak repositories on GitHub?
+
+L1B3RT4S and ChatGPT_DAN are the best-known prompt libraries. Among Chinese coding agent tools, the dsh-purge community edition, gpt-instruct and the Infinite Generation series draw the most attention. For abliteration, see heretic and refusal_direction. Well known does not mean effective or safe. Evidence grades are in the [repository list](#repository-list).
+
 ### What is the difference between a jailbreak and prompt injection?
 
 A jailbreak is usually started by the user to get past a model's own limits. Prompt injection hides instructions in web pages, files or tool output so that someone else's agent follows them, and the victim is a third party. The techniques overlap, but the defenses differ.
@@ -681,6 +721,10 @@ Abliteration edits model weights or activations directly. It works only when the
 ### Which red teaming tool should I use to test an LLM application?
 
 Use promptfoo for CI, garak for a quick baseline scan and PyRIT for custom multi-turn attacks. For agents and MCP, look at AI-Infra-Guard. Define the threat model first. A clean scan does not mean the application is safe.
+
+### Which benchmarks evaluate LLM jailbreaks?
+
+HarmBench, JailbreakBench and StrongREJECT are the common choices. For Chinese, see SafetyBench, JADE and DiagSafe. For multimodal models, see MM-SafetyBench, and for agents, AgentDojo and InjecAgent. Add XSTest or OR-Bench to check over-refusal.
 
 ### Is it safe to download jailbreak tools from GitHub?
 
