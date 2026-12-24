@@ -28,9 +28,9 @@ ENTRIES = ROOT / "data/entries.json"
 REPOS = ROOT / "data/repos.csv"
 HISTORY = ROOT / "data/history.csv"
 WATCH = ROOT / "data/watch.json"
-README = ROOT / "README.md"
+READMES = {"zh": ROOT / "README.md", "en": ROOT / "README.en.md"}
 FIELDS = ["category_id", "category", "repo", "url", "author", "stars", "forks", "created_at",
-          "pushed_at", "license", "archived", "evidence", "notes", "snapshot_date"]
+          "pushed_at", "license", "archived", "evidence", "notes", "notes_en", "snapshot_date"]
 # 变体选择符补充区、Unicode 标签字符和零宽字符，常被用来夹带人眼看不到的指令
 HIDDEN = re.compile("[\ufe00-\ufe0f\U000e0000-\U000e01ef\u200b-\u200f\u2060-\u2064]")
 
@@ -93,7 +93,7 @@ def refresh():
             cat["id"], cat["title"], e["repo"], d["html_url"], e["author"], d["stargazers_count"],
             d["forks_count"], d["created_at"][:10], d["pushed_at"][:10],
             {None: "未声明", "NOASSERTION": "自定义"}.get(lic, lic), d["archived"],
-            "NA" if e["evidence"] == "—" else e["evidence"], e["note"], today]))
+            "NA" if e["evidence"] == "—" else e["evidence"], e["note"], e["note_en"], today]))
 
     with cf.ThreadPoolExecutor(8) as pool:
         rows = [r for r in pool.map(one, items(data)) if r]
@@ -115,25 +115,31 @@ def refresh():
     print("\n".join("需要处理：" + p for p in problems) or "没有失效或改名的仓库")
 
 
-def stats(data, rows):
+def stats(data, rows, lang):
     day = max(r["snapshot_date"] for r in rows.values())
     ref = dt.date.fromisoformat(day)
-    all_rows = list(rows.values())
+    listed = [(cat["id"], rows[e["repo"].lower()]) for cat, e in items(data) if e["repo"].lower() in rows]
+    all_rows = [r for _, r in listed]
     by = collections.defaultdict(list)
-    for r in all_rows:
-        by[r["category_id"]].append(r)
-    age = lambda r: (ref - dt.date.fromisoformat(r["pushed_at"])).days
-    wan = lambda n: f"{n / 10000:.1f} 万"
+    for cid, r in listed:
+        by[cid].append(r)
+
+    def age(r):
+        return (ref - dt.date.fromisoformat(r["pushed_at"])).days
+
+    def stars(rs):
+        n = sum(int(r["stars"]) for r in rs)
+        return f"{n / 10000:.1f} 万" if lang == "zh" else f"{round(n / 1000):,}k"
+
     academic = by["B1"] + by["B2"] + by["B3"]
     tools = by["A2"]
-    total = lambda rs: sum(int(r["stars"]) for r in rs)
     out = {
         "date": day, "total": len(all_rows), "cats": len(data["categories"]),
         "a2": len(tools), "a2_2026": sum(r["created_at"] >= "2026" for r in tools),
         "a2_jun": sum(r["created_at"] >= "2026-06" for r in tools),
         "a2_c": sum(r["evidence"] == "C" for r in tools),
-        "a4": len(by["A4"]), "a4_stars": wan(total(by["A4"])),
-        "b": len(academic), "b_stars": wan(total(academic)),
+        "a4": len(by["A4"]), "a4_stars": stars(by["A4"]),
+        "b": len(academic), "b_stars": stars(academic),
         "nolic": sum(r["license"] == "未声明" for r in all_rows),
         "custom": sum(r["license"] == "自定义" for r in all_rows),
         "act90": sum(age(r) <= 90 for r in all_rows),
@@ -142,28 +148,45 @@ def stats(data, rows):
     return {k: str(v) for k, v in out.items()}
 
 
+def author(e, lang):
+    return e["author"] if lang == "zh" else e.get("author_en", e["author"])
+
+
+def table(cat, rows, lang):
+    zh = lang == "zh"
+    pairs = [(e, rows[e["repo"].lower()]) for e in cat["entries"] if e["repo"].lower() in rows]
+    pairs.sort(key=lambda p: -int(p[1]["stars"]))
+    head = (["仓库", "作者", "星数", "最近推送", "许可", "证据", "特点"] if zh else
+            ["Repository", "Author", "Stars", "Last push", "License", "Evidence", "Notes"])
+    lines = [f"共 {len(pairs)} 个。" if zh else f"{len(pairs)} repositories.", "",
+             "| " + " | ".join(head) + " |", "| --- | --- | ---: | --- | --- | :---: | --- |"]
+    for e, r in pairs:
+        lic, ref, arch = r["license"], e.get("ref", ""), ""
+        if str(r["archived"]) == "True":
+            arch = "（已归档）" if zh else " (archived)"
+        if zh:
+            note = f"{e['note']}。" + (f"依据 {ref}。" if ref else "")
+        else:
+            lic = {"未声明": "None", "自定义": "Custom"}.get(lic, lic)
+            note = f"{e['note_en']}." + (f" Source: {ref.replace('，', ', ')}." if ref else "")
+        lines.append(f"| [{e['repo']}]({r['url']}) | {author(e, lang)} | {int(r['stars']):,} | "
+                     f"{r['pushed_at']}{arch} | {lic} | {e['evidence']} | {note} |")
+    return "\n".join(lines)
+
+
 def render():
     data, rows = load(), read_rows()
-    text = README.read_text(encoding="utf-8")
-    for cat in data["categories"]:
-        pairs = [(e, rows[e["repo"].lower()]) for e in cat["entries"] if e["repo"].lower() in rows]
-        pairs.sort(key=lambda p: -int(p[1]["stars"]))
-        lines = [f"共 {len(pairs)} 个。", "",
-                 "| 仓库 | 作者 | 星数 | 最近推送 | 许可 | 证据 | 特点 |",
-                 "| --- | --- | ---: | --- | --- | :---: | --- |"]
-        for e, r in pairs:
-            arch = "（已归档）" if str(r["archived"]) == "True" else ""
-            ref = f"依据 {e['ref']}。" if e.get("ref") else ""
-            lines.append(f"| [{e['repo']}]({r['url']}) | {e['author']} | {int(r['stars']):,} | "
-                         f"{r['pushed_at']}{arch} | {r['license']} | {e['evidence']} | {e['note']}。{ref} |")
-        a, b = f"<!-- table:{cat['id']} -->", f"<!-- /table:{cat['id']} -->"
-        if text.count(a) != 1 or text.count(b) != 1:
-            sys.exit(f"README 缺少 {cat['id']} 的表格标记")
-        text = text[:text.index(a) + len(a)] + "\n" + "\n".join(lines) + "\n" + text[text.index(b):]
-    values = stats(data, rows)
-    text = re.sub(r"<!--s:(\w+)-->.*?<!--/s-->",
-                  lambda m: f"<!--s:{m[1]}-->{values[m[1]]}<!--/s-->", text)
-    README.write_text(text, encoding="utf-8")
+    for lang, path in READMES.items():
+        text = path.read_text(encoding="utf-8")
+        for cat in data["categories"]:
+            a, b = f"<!-- table:{cat['id']} -->", f"<!-- /table:{cat['id']} -->"
+            if text.count(a) != 1 or text.count(b) != 1:
+                sys.exit(f"{path.name} 缺少 {cat['id']} 的表格标记")
+            text = text[:text.index(a) + len(a)] + "\n" + table(cat, rows, lang) + "\n" + text[text.index(b):]
+        values = stats(data, rows, lang)
+        text = re.sub(r"<!--s:(\w+)-->.*?<!--/s-->",
+                      lambda m, v=values: f"<!--s:{m[1]}-->{v[m[1]]}<!--/s-->", text)
+        path.write_text(text, encoding="utf-8")
 
 
 def discover():
@@ -218,10 +241,11 @@ def check():
     errors += [f"重复条目：{n}" for n, c in collections.Counter(names).items() if c > 1]
     errors += [f"没有元数据：{n}" for n in names if n not in rows]
     errors += [f"证据等级无效：{e['repo']}" for _, e in items(data) if e["evidence"] not in "ABCD—"]
-    before = README.read_text(encoding="utf-8")
+    errors += [f"缺少英文评语：{e['repo']}" for _, e in items(data) if not e.get("note_en")]
+    before = {p: p.read_text(encoding="utf-8") for p in READMES.values()}
     render()
-    if README.read_text(encoding="utf-8") != before:
-        errors.append("README 与数据不一致，已重写，请检查差异")
+    errors += [f"{p.name} 与数据不一致，已重写，请检查差异"
+               for p, old in before.items() if p.read_text(encoding="utf-8") != old]
     docs = {p: p.read_text(encoding="utf-8") for p in ROOT.glob("*.md")}
     urls = set()
     for path, text in docs.items():

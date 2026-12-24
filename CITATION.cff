@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: 引用本报告或数据时，请注明快照日期。Please cite the snapshot date.
+type: dataset
+title: "LLM Jailbreak Landscape: a Directory of Open-Source Repositories"
+abstract: A bilingual directory of public GitHub repositories on LLM jailbreaks, abliteration, prompt injection, red teaming and defense, with evidence grades.
+authors:
+  - alias: qilaidev
+    name: qilaidev
+date-released: 2026-12-25
+url: https://qilaidev.github.io/llm-jailbreak-landscape/
+repository-code: https://github.com/qilaidev/llm-jailbreak-landscape
+license: CC-BY-4.0
+keywords:
+  - LLM jailbreak
+  - prompt injection
+  - abliteration
+  - AI red teaming
+  - AI security
