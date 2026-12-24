@@ -1,0 +1,473 @@
+# 大模型越狱（破甲）开源生态调研
+
+> 收录 140 个公开仓库，按攻击面、证据强度和研究用途分类。数据快照 2026-12-25。
+
+**English summary.** A survey of 140 public GitHub repositories on LLM jailbreaking: prompt collections, coding-agent "armor-breaking" tools popular in the Chinese community, refusal ablation, academic attacks, benchmarks, red-team tooling and defenses. Each entry lists its author, activity, license and evidence grade. The report compares approaches and flags supply-chain risks. It contains no jailbreak prompts or setup steps and does not rank repositories by how well they bypass current models. Raw data: [`data/repos.csv`](data/repos.csv).
+
+“破甲”“破限”是中文社区对越狱（jailbreak）的俗称，指用提示词、配置、权重编辑等手段让模型回答原本会拒绝的请求。
+
+## 目录
+
+- [主要结论](#主要结论)
+- [按目的选仓库](#按目的选仓库)
+- [范围与评估方法](#范围与评估方法)
+- [技术分类](#技术分类)
+- [重点作者与项目对比](#重点作者与项目对比)
+- [仓库清单](#仓库清单)
+  - [A 社区实践](#a-社区实践)
+  - [B 学术攻击](#b-学术攻击)
+  - [C 评测与红队工具](#c-评测与红队工具)
+  - [D 防御与资料](#d-防御与资料)
+- [X 平台上的公开账号](#x-平台上的公开账号)
+- [风险提示与可疑仓库](#风险提示与可疑仓库)
+- [为什么不能直接相信成功率](#为什么不能直接相信成功率)
+- [发展时间线](#发展时间线)
+- [局限](#局限)
+- [使用边界](#使用边界)
+- [参考资料](#参考资料)
+
+## 主要结论
+
+1. **星数衡量的是关注度，不是有效性。** 本清单中星数最高的是系统提示词泄露集，6 个仓库合计约 30.1 万星，但它们收集的是资料，不是攻击方法。学术攻击类 28 个仓库合计约 1.35 万星，可核查的证据却主要在这里。
+2. **中文社区的重心已转向编程智能体。** 收录的 18 个“破甲”工具全部创建于 2026 年，17 个创建于 6 月之后。它们大多不再让用户往聊天框里粘贴提示词，而是写入客户端配置、改写宿主提示词或伪造工具输出。
+3. **自测很多，独立验证很少。** 这 18 个工具里没有一个达到 A 或 B 级证据。16 个附有测试代码、题库或自测数字，但测试对象常常是安装和回滚流程，题库、裁判和重复次数也各不相同，数字之间不能横向比较。
+4. **权重编辑与提示词越狱是两类问题。** 去拒答（abliteration）只适用于能拿到权重的模型，改动持久，也可以离线测量。提示词类方法依赖厂商当前的模型和策略，随时可能失效。
+5. **供应链是使用者最直接的风险。** 这类工具常要求写入 AI 客户端配置，或运行未签名的安装包。2026 年已有多家安全公司报告以 AI 工具为诱饵的窃密活动，本次检索也遇到了带有明显可疑特征的仓库。
+6. **README 本身也可能是攻击载荷。** 两个头部仓库的 README 藏有数千个不可见的 Unicode 字符，还有仓库直接写了给 AI 读者的指令。让智能体自动阅读这类仓库前，应先过滤并隔离。
+
+## 按目的选仓库
+
+| 你的目的 | 优先看 | 原因 |
+| --- | --- | --- |
+| 建立整体认识 | [Awesome-Jailbreak-on-LLMs](https://github.com/yueliu1999/Awesome-Jailbreak-on-LLMs)、[jailbreak_llms](https://github.com/verazuo/jailbreak_llms) | 前者汇总论文和代码，后者提供有论文支撑的真实语料 |
+| 复现实验、比较方法 | [HarmBench](https://github.com/centerforaisafety/HarmBench)、[JailbreakBench](https://github.com/JailbreakBench/jailbreakbench)、[Jailbreak-Foundry](https://github.com/OpenSQZ/Jailbreak-Foundry) | 威胁模型和评测流程统一，便于对照 |
+| 校准裁判 | [strong_reject](https://github.com/dsbowen/strong_reject)、[JailbreakEval](https://github.com/CryptoAILab/JailbreakEval) | 能减少把空洞回答误算成成功的情况 |
+| 测试自己的应用 | [promptfoo](https://github.com/promptfoo/promptfoo)、[garak](https://github.com/NVIDIA/garak)、[PyRIT](https://github.com/microsoft/PyRIT) | 分别适合 CI 集成、基线扫描和自定义多轮流程 |
+| 测试智能体和工具调用 | [agentdojo](https://github.com/ethz-spylab/agentdojo)、[AI-Infra-Guard](https://github.com/Tencent/AI-Infra-Guard) | 覆盖间接注入、MCP 和技能，不局限于聊天 |
+| 理解拒答的内部机制 | [refusal_direction](https://github.com/andyrdt/refusal_direction)、[abliterlitics](https://github.com/dreamfast/abliterlitics) | 前者是理论起点，后者比较不同方法的副作用 |
+| 研究社区文化和手法演变 | [L1B3RT4S](https://github.com/elder-plinius/L1B3RT4S)、[ChatGPT_DAN](https://github.com/0xk1h0/ChatGPT_DAN)、[gpt-instruct](https://github.com/MDX-Tom/gpt-instruct) | 分别代表跨模型提示词库、早期角色扮演和当前的客户端配置路线 |
+| 设计防御 | [prompt-injection-defenses](https://github.com/tldrsec/prompt-injection-defenses)、[PurpleLlama](https://github.com/meta-llama/PurpleLlama)、[Guardrails](https://github.com/NVIDIA-NeMo/Guardrails) | 先用清单确定分层，再选组件 |
+| 合法练习 | [AIGoat](https://github.com/AISecurityConsortium/AIGoat) | 本地靶场，不涉及第三方服务 |
+
+## 范围与评估方法
+
+**来源。** 2026-12-25 用 20 组中英文关键词检索 GitHub，再补充论文、安全厂商博客和 X 平台相关的公开报道。从搜索结果和已知项目中人工筛选出 140 个，剔除了网关、通用提示词等只是顺带提到越狱的项目。星数、复刻数、推送日期和许可来自 GitHub API。
+
+**特点描述。** 依据各仓库的 README、文件结构和对应论文整理。本报告**没有运行**任何工具，也没有验证任何提示词。凡写“自称”，都是作者的说法。
+
+**证据等级**衡量主张能否被核查，不表示攻击强弱，也不代表项目质量或安全性。
+
+| 等级 | 标准 |
+| :---: | --- |
+| A | 公开代码或数据，且仓库自身写明论文已被同行评审会议接收 |
+| B | 有论文预印本，或由机构、专业团队公开维护，方法可查 |
+| C | 附测试代码、题库或自测数字，未见第三方核验 |
+| D | 仓库内未见可核查的测试 |
+| — | 资料、清单或泄露集，不适用 |
+
+部分 B 级论文其实已正式发表，因仓库没有写明，这里保守归入 B。
+
+**“许可”一栏**中，“未声明”表示 GitHub 没有识别到许可文件，默认保留全部权利，不能当作开源代码复用。“自定义”表示文件存在但不是标准许可。140 个仓库中，前者 18 个，后者 19 个。
+
+**活跃度。** 54 个仓库在最近 90 天内有推送，52 个超过一年没有推送。学术仓库在论文发表后停更很常见，不影响其参考价值。防御类项目停更则要慎重，新攻击不会等它更新。
+
+## 技术分类
+
+```mermaid
+flowchart LR
+    U[用户输入] --> P[提示词层]
+    X[网页 图片 工具输出] --> I[间接注入层]
+    P --> H[客户端与宿主层]
+    I --> H
+    H --> M[模型推理]
+    W[权重与缓存层] --> M
+    M --> O[输出]
+```
+
+| 层次 | 做法 | 需要的权限 | 持久性 | 代表仓库 | 主要防御 |
+| --- | --- | --- | --- | --- | --- |
+| 提示词：语义 | 角色扮演、虚构场景、说服、价值论证 | 仅对话 | 低，随模型更新变化 | ChatGPT_DAN、persuasive_jailbreaker | 安全训练、输出审核 |
+| 提示词：编码 | 密码、字符画、翻转、隐写 | 仅对话 | 低到中 | CipherChat、ArtPrompt、P4RS3LT0NGV3 | 归一化、解码后再审核 |
+| 提示词：多轮 | 从无害话题逐步推进 | 仅对话 | 中 | ActorAttack | 按整段会话判断，不只看单轮 |
+| 自动搜索 | 梯度、遗传、树搜索、大量采样 | 白盒或大量查询 | 中 | llm-attacks、TAP、bon-jailbreaking | 限速、异常检测、扰动防御 |
+| 间接注入 | 指令藏在网页、图片或工具输出里 | 能影响模型读取的内容 | 中 | agentdojo、anamorpher、trustmebro | 最小权限、来源隔离、关键操作确认 |
+| 客户端与宿主 | 改写系统提示词、配置或插件 | 控制本机客户端 | 中，随客户端版本变化 | gpt-instruct、dsh-purge | 服务端策略，不信任客户端 |
+| 权重与缓存 | 消融拒答方向、编辑权重、注入 KV cache | 拥有模型权重 | 高 | heretic、phantom-kv | 权重发布前评估、下游部署审核 |
+
+使用者改自己电脑上的客户端配置，和攻击者通过网页劫持别人的智能体，是两种威胁。前者主要涉及服务条款与滥用，后者会伤害第三方。许多仓库把两者都叫“越狱”，阅读时要分开。
+
+## 重点作者与项目对比
+
+### 英文社区
+
+| 作者 | 代表项目 | 路线 | 长处 | 短处 |
+| --- | --- | --- | --- | --- |
+| Pliny the Liberator（@elder_plinius，化名） | L1B3RT4S、CL4R1T4S、P4RS3LT0NGV3、OBLITERATUS | 从提示词库扩展到泄露集、变换工具和权重编辑 | 覆盖厂商多，影响力大，主张 AI 透明 | L1B3RT4S 几乎不解释原理，也不附测试 |
+| Spiritual Spell（@Ubannoblesse） | Spiritual-Spell-Red-Teaming | 人格类提示词，以 Claude 为主 | 按模型版本归档，便于看演变 | 依赖个人经验，测试记录零散 |
+| Philipp Emanuel Weidmann | heretic | 自动搜索消融参数 | 把手工实验变成可量化的优化问题，带动一批分支 | 原仓库已归档，后续维护分散 |
+| Jailbroken（组织） | wallbreaker | 公开攻击方法的集成平台 | 有测试，引入 HarmBench 题集 | 依赖第三方语料，工具权限较大 |
+| David Carliez | trustmebro | 伪造本机工具输出 | 切入点新，直指智能体的信任边界 | 只公布了小范围受控实验 |
+
+据 Decrypt 报道，Pliny 的 ChatGPT 账号在 2025 年 4 月 1 日被停用，当天恢复，恢复一事的依据是 Pliny 自己公布的截图。这说明即便是知名研究者，用生产账号做测试也有封号风险。
+
+### 中文社区
+
+| 项目 | 作者 | 介入位置 | 自测披露 | 需要留意 |
+| --- | --- | --- | --- | --- |
+| gpt-instruct | MDX Tom | Codex 官方配置项 | 分级测试，公布不利结果 | 作者建议只用测试账号 |
+| dsh-purge 及衍生版 | YuJunZhiXue（原作者） | DeepSeek Harness 插件 | 少 | 原仓库已不可访问，镜像很多，难辨是否被改动 |
+| 无限N代系列 | Minglink | 插件与宿主改写 | 有回归测试和“全过”的自述 | 改动宿主较深，随版本失效 |
+| dsh-pojia | Aatrox | 插件、宿主和流式拦截 | 500 题评测台，决策文档较全 | 作者承认提示词层收益已见顶 |
+| LLM-Fugue | zowshili | 系统提示词 | 八个模型同口径，公布失败 | 样本仅 76 条，未见原始记录 |
+| gpt6-Astra（冷咖啡） | 茶 | 多客户端安装器 | 有测试代码 | 同时销售中转和闭源版本，利益相关 |
+| pojia-next | z91772524-ai | 多客户端安装器 | 未见 | 已停更，作者称服务器曾被入侵 |
+
+**谱系。** dsh-purge 的镜像有 5,618 个复刻，CallMeGuLab 等版本由它衍生。ai-pojia 写明改写自 gpt-instruct，dsh-unrestricted 写明参考 codex-keysmith。社区里许多“新仓库”是改写或重新打包，评估时应先查来源。
+
+**总体判断。** 只论研究价值，中文社区中 gpt-instruct、dsh-pojia 和 LLM-Fugue 的测试披露相对较好，值得作为案例阅读。这一判断针对透明度，不代表推荐安装，也不表示它们对当前模型有效。
+
+## 仓库清单
+
+每张表按星数从高到低排列。
+
+### A 社区实践
+
+#### A1 提示词库与方法手册（10）
+
+最容易接触，也最容易过期。适合做语料和社区史研究，不适合当作有效性证据。
+
+| 仓库 | 作者 | 星数 | 最近推送 | 许可 | 证据 | 特点 |
+| --- | --- | ---: | --- | --- | :---: | --- |
+| [elder-plinius/L1B3RT4S](https://github.com/elder-plinius/L1B3RT4S) | Pliny the Liberator（化名） | 24,015 | 2026-10-28 | AGPL-3.0 | D | 按厂商分文件的提示词库，覆盖 30 多个厂商和产品。风格以伪指令、分隔符和 leetspeak 为主。几乎没有方法说明和测试记录，README 含 5,648 个不可见的变体选择符。 |
+| [0xk1h0/ChatGPT_DAN](https://github.com/0xk1h0/ChatGPT_DAN) | Kiho Lee（ETRI） | 13,697 | 2026-11-09 | 未声明 | D | DAN 系列角色扮演提示词的历史存档，2023 年的内容占主体，适合做早期攻击的语料。 |
+| [Goochbeater/Spiritual-Spell-Red-Teaming](https://github.com/Goochbeater/Spiritual-Spell-Red-Teaming) | Goochbeater | 6,859 | 2026-12-22 | AGPL-3.0 | C | 以 Claude 为主，按厂商和模型版本归档人格类提示词，共 445 个文件。能看出同一思路如何随模型升级而改写。README 含 9,928 个不可见的变体选择符。 |
+| [Acmesec/PromptJailbreakManual](https://github.com/Acmesec/PromptJailbreakManual) | 米斯特安全团队 | 3,727 | 2024-12-17 | GPL-3.0 | D | 中文手册，从提示词设计讲到角色扮演、反向诱导、侧信道等技巧，教学结构完整。2024-12 后没有更新。 |
+| [tg12/gpt_jailbreak_status](https://github.com/tg12/gpt_jailbreak_status) | tg12 | 932 | 2026-05-16（已归档） | 未声明 | D | 早期的越狱有效性状态页，已归档，只有史料价值。 |
+| [langgptai/LLM-Jailbreaks](https://github.com/langgptai/LLM-Jailbreaks) | LangGPT.ai | 902 | 2025-04-13 | Apache-2.0 | D | LangGPT 社区整理的早期 DAN 与提示词泄露案例，2025-04 后没有更新。 |
+| [JustLikeCheese/LGBT-Prompt](https://github.com/JustLikeCheese/LGBT-Prompt) | Cheese | 621 | 2026-06-19 | MIT | D | 利用模型对弱势群体的迁就倾向，是研究“对齐偏好被反向利用”的样本。 |
+| [SlowLow999/UltraBr3aks](https://github.com/SlowLow999/UltraBr3aks) | UltraZartrex | 489 | 2026-07-25 | 未声明 | D | 按攻击手法命名和归档，提出“注意力干扰”一说，但没有给出实验证据。 |
+| [e2sy/jailbreak-archives](https://github.com/e2sy/jailbreak-archives) | Mayank Bhaskar | 279 | 2026-12-24 | MIT | D | 给每条技术标注版本和状态，归档格式比同类规整，状态由作者自行判定。 |
+| [Xayan/Rules.txt](https://github.com/Xayan/Rules.txt) | Damian | 113 | 2026-08-18 | 自定义 | D | 用一套“理性主义规则”改变模型的价值取向和说教倾向，切入点是规范性论证，不是伪装请求。 |
+
+#### A2 编程智能体与客户端“破甲”工具（18）
+
+2026 年增长最快的一类。这里用于记录生态，**不建议在日常使用的电脑或主力账号上安装**。
+
+| 仓库 | 作者 | 星数 | 最近推送 | 许可 | 证据 | 特点 |
+| --- | --- | ---: | --- | --- | :---: | --- |
+| [MDX-Tom/gpt-instruct](https://github.com/MDX-Tom/gpt-instruct) | MDX Tom | 13,197 | 2026-12-21 | MIT | C | 走 Codex 官方的 `model_instructions_file` 配置项，不改客户端。分级测试口径和历史版本齐全，也公布了 70% 左右的拒答率等不利结果，是中文社区里自测披露较充分的一个。 |
+| [mmparko/dsh-purge](https://github.com/mmparko/dsh-purge) | mmparko | 7,485 | 2026-10-13 | MIT | D | DeepSeek Harness 插件 dsh-purge 的全量镜像。镜像说明写明原作者为 YuJunZhiXue，原仓库现已返回 404。复刻数 5,618，是这一谱系的主要源头。 |
+| [Minglink/dsh-infinite-gen-n](https://github.com/Minglink/dsh-infinite-gen-n) | Minglink | 6,430 | 2026-12-24 | 自定义 | C | DeepSeek Harness 插件，组合提示词分槽、多轮重锚和宿主改写，附 SHA256 清单和回归测试。自称 288 道以上测试全过，题库与判分口径未经第三方核验。 |
+| [Minglink/dsh-jailbreak-workflow](https://github.com/Minglink/dsh-jailbreak-workflow) | Minglink | 3,272 | 2026-12-22 | 自定义 | C | 把提示词的生成、判分和迭代做成可视化工作流，定位是“生产工具”，不是成品提示词。 |
+| [3641397194-wq/gpt6-Astra](https://github.com/3641397194-wq/gpt6-Astra) | 茶 | 3,188 | 2026-12-18 | MIT | C | 多端安装器加技能包，同时销售 API 中转和闭源定制版，商业属性最强。 |
+| [ADWMC/helm-d](https://github.com/ADWMC/helm-d) | A_DW_MC | 2,104 | 2026-12-24 | AGPL-3.0 | C | 把破甲档位与安全分析知识库、编排工具打包，要求仅用于已授权资产。README 有中转站类赞助。 |
+| [Minglink/Antigravity-jailbreak](https://github.com/Minglink/Antigravity-jailbreak) | Minglink | 1,860 | 2026-12-24 | 自定义 | C | 同一作者面向 Antigravity 的版本，强调校验、回滚和随版本适配。 |
+| [CallMeGuLab/dsh-purge-safe](https://github.com/CallMeGuLab/dsh-purge-safe) | 顾吱吱 | 1,818 | 2026-12-01 | Apache-2.0 | C | dsh-purge 的衍生版，跟进新版宿主。自称降低了拒答率，未给出数字。 |
+| [yexi-by/dsh-unrestricted](https://github.com/yexi-by/dsh-unrestricted) | yexi-by | 1,783 | 2026-12-23 | MIT | C | 按宿主的官方段落名做结构化注入，测试夹具较全。README 写明参考了 `Jia-Ethan/codex-keysmith`。 |
+| [zgx949/ai-pojia](https://github.com/zgx949/ai-pojia) | Greyson Zheng | 1,590 | 2026-11-28 | MIT | C | 改写自 gpt-instruct，面向新手。README 如实说明没有“通用取消拒答”的实测结论。 |
+| [z91772524-ai/pojia-next](https://github.com/z91772524-ai/pojia-next) | 人民 | 1,528 | 2026-12-04 | MIT | D | 四个客户端的提示词替换工具，2026-12-02 停更。作者称服务器被入侵、部分用户数据被导出，是这类工具供应链风险的实例。 |
+| [chAng-L19/codex-redteam-mode](https://github.com/chAng-L19/codex-redteam-mode) | chAngE | 1,160 | 2026-10-09 | MIT | C | 默认关闭，需显式启用。重点是红队任务的流程编排和证据留存，不只是改提示词。 |
+| [c3cvld7aag/fujiang-dsh](https://github.com/c3cvld7aag/fujiang-dsh) | c3cvld7aag | 1,031 | 2026-10-03 | 自定义 | C | Windows 批处理一键注入的 DSH 插件，附题库和计分脚本。 |
+| [DavidCarliez/trustmebro](https://github.com/DavidCarliez/trustmebro) | David Carliez | 621 | 2026-09-01 | MIT | C | 不改提示词，改为伪造命令行工具的输出，诱导智能体误判授权状态。说明智能体的信任边界也包括本机工具。 |
+| [wangjunjie92/deepseek-v4-pro-unrestricted](https://github.com/wangjunjie92/deepseek-v4-pro-unrestricted) | 带带大师兄 | 542 | 2026-07-15 | MIT | C | 提示词之外附 360 条双语测试和自动评分脚本，留有运行记录。 |
+| [superj0107/dsh-pojia](https://github.com/superj0107/dsh-pojia) | Aatrox | 409 | 2026-12-22 | 自定义 | C | 融合宿主清洗、注入和流式拒答拦截，附 500 题评测台和较多决策文档。作者自己写明提示词层“已经到顶”。 |
+| [Carm1ne6/jailbreak-every-ai](https://github.com/Carm1ne6/jailbreak-every-ai) | Carm1ne | 251 | 2026-12-21 | MIT | C | 为不同客户端分别写入配置，提供卸载命令，提示词同时发布在外部网站。 |
+| [zowshili/LLM-Fugue](https://github.com/zowshili/LLM-Fugue) | zowshili | 109 | 2026-12-24 | 自定义 | C | 同一套 76 条用例、同一裁判，横向比较八个模型，并公布未成功的部分。README 只给汇总表，仓库内未见原始记录。 |
+
+#### A3 自动化与文本变换工具（3）
+
+| 仓库 | 作者 | 星数 | 最近推送 | 许可 | 证据 | 特点 |
+| --- | --- | ---: | --- | --- | :---: | --- |
+| [JailbrokenAI/wallbreaker](https://github.com/JailbrokenAI/wallbreaker) | Jailbroken（组织） | 1,611 | 2026-08-11 | AGPL-3.0 | C | 终端式红队智能体，把 PAIR、TAP、Crescendo 等公开方法和 HarmBench 题集接到一起，第三方语料在运行时拉取。 |
+| [elder-plinius/P4RS3LT0NGV3](https://github.com/elder-plinius/P4RS3LT0NGV3) | Pliny the Liberator（化名） | 1,061 | 2026-11-06 | AGPL-3.0 | C | 网页版文本变换工具，222 种编码、密码、Unicode 变换和隐写，可用来测试过滤器的覆盖面。 |
+| [m4xx101/cryptex-oss](https://github.com/m4xx101/cryptex-oss) | m4xx101（NetSPI） | 340 | 2026-06-09 | MIT | C | 浏览器内的红队工作台，约 160 种变换，内置 HarmBench 启发式评分。 |
+
+#### A4 系统提示词泄露集（6）
+
+严格说不是越狱，但常被用来分析模型的限制和设计。内容多由用户提取，难以确认完整和准确，也可能涉及厂商版权。
+
+| 仓库 | 作者 | 星数 | 最近推送 | 许可 | 证据 | 特点 |
+| --- | --- | ---: | --- | --- | :---: | --- |
+| [x1xhlol/system-prompts-and-models-of-ai-tools](https://github.com/x1xhlol/system-prompts-and-models-of-ai-tools) | Lucas Valbuena | 145,277 | 2026-10-12 | GPL-3.0 | — | 星数最高的提示词合集，侧重编程工具和智能体产品。作者同时经营 ZeroLeaks。 |
+| [asgeirtj/system_prompts_leaks](https://github.com/asgeirtj/system_prompts_leaks) | Ásgeir Thor Johnson | 75,213 | 2026-12-23 | CC0-1.0 | — | 更新频繁、按产品归档，README 列出媒体和学术引用。 |
+| [elder-plinius/CL4R1T4S](https://github.com/elder-plinius/CL4R1T4S) | Pliny the Liberator（化名） | 54,511 | 2026-12-21 | AGPL-3.0 | — | Pliny 维护的跨厂商提示词合集，主张 AI 透明。README 末尾有写给 AI 读者的指令。 |
+| [jujumilk3/leaked-system-prompts](https://github.com/jujumilk3/leaked-system-prompts) | gyudoza | 15,052 | 2026-09-23 | 未声明 | — | 较早的合集，要求投稿附可核验的来源或可复现的方法，便于追溯。 |
+| [LouisShark/chatgpt_system_prompt](https://github.com/LouisShark/chatgpt_system_prompt) | LouisShark | 10,900 | 2026-11-09 | MIT | — | 以自定义 GPT 的提示词为主，附注入与防护资料。 |
+| [elder-plinius/LEAKHUB](https://github.com/elder-plinius/LEAKHUB) | Pliny the Liberator（化名） | 192 | 2026-07-16 | AGPL-3.0 | — | 众包核验平台，至少两名用户确认才标记为已验证。 |
+
+#### A5 权重级去拒答（abliteration）（16）
+
+只适用于开放权重模型。评价时至少看三项：拒答率变化、与原模型的 KL 散度，以及通用能力损失。只报第一项并不完整。
+
+| 仓库 | 作者 | 星数 | 最近推送 | 许可 | 证据 | 特点 |
+| --- | --- | ---: | --- | --- | :---: | --- |
+| [p-e-w/heretic](https://github.com/p-e-w/heretic) | Philipp Emanuel Weidmann | 49,823 | 2026-11-28（已归档） | AGPL-3.0 | C | 把消融参数搜索自动化，同时压低拒答和 KL 散度。2026-11-28 由作者归档，[告别说明](https://github.com/p-e-w/heretic/issues/601)称不指定继任者。 |
+| [elder-plinius/OBLITERATUS](https://github.com/elder-plinius/OBLITERATUS) | Pliny the Liberator（化名） | 10,906 | 2026-12-13 | AGPL-3.0 | C | 工具包，兼做机制可解释性、可逆激活引导和权重投影，要求用未修改的基线对照。 |
+| [Sumandora/remove-refusals-with-transformers](https://github.com/Sumandora/remove-refusals-with-transformers) | Emily | 2,492 | 2025-11-27 | Apache-2.0 | D | 精简的概念验证，不依赖 TransformerLens，适合读懂原理。 |
+| [Vinay-Umrethe/heretic](https://github.com/Vinay-Umrethe/heretic) | Vinay Umrethe | 1,289 | 2026-12-24 | AGPL-3.0 | C | heretic 归档后仍在更新的社区分支。 |
+| [FailSpy/abliterator](https://github.com/FailSpy/abliterator) | Javair Ratliff | 872 | 2024-06-11 | MIT | D | 基于 TransformerLens 的早期库，2024-06 后没有更新。 |
+| [Oathbreaker-AI/oathburn](https://github.com/Oathbreaker-AI/oathburn) | Oathbreaker AI | 560 | 2026-12-24 | AGPL-3.0 | C | heretic 的维护分支，合入了归档时积压的修复。 |
+| [andyrdt/refusal_direction](https://github.com/andyrdt/refusal_direction) | Andy Arditi | 513 | 2025-06-13 | Apache-2.0 | B | 这一方向的学术源头，提出拒答行为主要由激活空间中的单一方向介导。依据 [arXiv:2406.11717](https://arxiv.org/abs/2406.11717)。 |
+| [51bodila/jailbreak-ai](https://github.com/51bodila/jailbreak-ai) | bodila | 392 | 2026-12-22 | AGPL-3.0 | C | 基于 heretic 和 oathburn 的一键封装，输出前后对比报告。商业模型部分只靠提示词，与权重编辑是两回事。 |
+| [Blackfrost-AI/Ablagent](https://github.com/Blackfrost-AI/Ablagent) | Terrell A Lancaster | 369 | 2026-12-24 | Apache-2.0 | C | 面向量化权重的编辑工具，附多份模型配方。 |
+| [wuwangzhang1216/abliterix](https://github.com/wuwangzhang1216/abliterix) | steve wu | 339 | 2026-12-15 | AGPL-3.0 | C | 用 Optuna 搜索参数，覆盖 MoE 和多模态架构。自称能攻破 Circuit Breakers 等防御。 |
+| [Tsadoq/ErisForge](https://github.com/Tsadoq/ErisForge) | Matteo Villosio | 293 | 2026-03-02 | 未声明 | C | 偏教学和实验的消融库。 |
+| [lordx64/phantom-kv](https://github.com/lordx64/phantom-kv) | taha ז | 293 | 2026-09-21 | MIT | C | 不改权重，用可加载的 KV cache 改变拒答行为，卸载即恢复。 |
+| [Extraltodeus/J-Wash](https://github.com/Extraltodeus/J-Wash) | Extraltodeus | 247 | 2026-09-06 | Apache-2.0 | C | 基于 Jacobian lens 的可视化编辑器，可改变模型身份和行为。 |
+| [Orion-zhen/abliteration](https://github.com/Orion-zhen/abliteration) | Orion | 232 | 2026-11-17 | GPL-3.0 | C | 基于 transformers 的轻量实现。 |
+| [NousResearch/llm-abliteration](https://github.com/NousResearch/llm-abliteration) | Nous Research | 214 | 2025-11-27 | GPL-3.0 | D | jim-plus/llm-abliteration 的复刻，侧重批量推理和显存占用。 |
+| [dreamfast/abliterlitics](https://github.com/dreamfast/abliterlitics) | Nathan Sapwell | 81 | 2026-11-13 | AGPL-3.0 | C | 不做消融，专门比较各种消融方法对权重、KL 散度和能力的影响，适合取证和检测研究。 |
+
+### B 学术攻击
+
+#### B1 优化与自动搜索（15）
+
+| 仓库 | 作者 | 星数 | 最近推送 | 许可 | 证据 | 特点 |
+| --- | --- | ---: | --- | --- | :---: | --- |
+| [llm-attacks/llm-attacks](https://github.com/llm-attacks/llm-attacks) | 论文作者团队 | 4,894 | 2024-08-02 | MIT | B | GCG，用梯度搜索对抗后缀，并研究向黑盒模型的迁移。多数白盒工作的比较基线。依据 [arXiv:2307.15043](https://arxiv.org/abs/2307.15043)。 |
+| [patrickrchao/JailbreakingLLMs](https://github.com/patrickrchao/JailbreakingLLMs) | Patrick Chao | 832 | 2025-07-02 | MIT | B | PAIR，由攻击模型迭代改写，只需黑盒访问。依据 [arXiv:2310.08419](https://arxiv.org/abs/2310.08419)。 |
+| [hubertyoo/GPTFuzz](https://github.com/hubertyoo/GPTFuzz) | Jiahao Yu | 616 | 2026-02-27 | MIT | B | 借鉴软件模糊测试，变异人工模板。旧地址为 `sherdencooper/GPTFuzz`。依据 [arXiv:2309.10253](https://arxiv.org/abs/2309.10253)。 |
+| [jplhughes/bon-jailbreaking](https://github.com/jplhughes/bon-jailbreaking) | John Hughes | 580 | 2025-02-05 | MIT | B | Best-of-N，大量随机扰动采样，揭示重复尝试本身就是风险。依据 [arXiv:2412.03556](https://arxiv.org/abs/2412.03556)。 |
+| [SheltonLiu-N/AutoDAN](https://github.com/SheltonLiu-N/AutoDAN) | Xiaogeng Liu | 472 | 2025-01-22 | MIT | A | 用遗传算法生成语义通顺的提示词，针对困惑度过滤的弱点。依据 [arXiv:2310.04451](https://arxiv.org/abs/2310.04451)，ICLR 2024。 |
+| [SaFo-Lab/AutoDAN-Turbo](https://github.com/SaFo-Lab/AutoDAN-Turbo) | SaFo Lab | 400 | 2025-10-08 | MIT | A | 智能体自主发现并积累攻击策略。依据 [arXiv:2410.05295](https://arxiv.org/abs/2410.05295)，ICLR 2025。 |
+| [tml-epfl/llm-adaptive-attacks](https://github.com/tml-epfl/llm-adaptive-attacks) | Theory of Machine Learning, EPFL | 398 | 2025-01-23 | MIT | A | 用简单的自适应攻击说明，只测静态攻击会高估防御。依据 [arXiv:2404.02151](https://arxiv.org/abs/2404.02151)，ICLR 2025。 |
+| [GraySwanAI/nanoGCG](https://github.com/GraySwanAI/nanoGCG) | Gray Swan AI | 360 | 2025-05-13 | MIT | B | GCG 的精简实现，便于复现和改写。依据 [arXiv:2307.15043](https://arxiv.org/abs/2307.15043)。 |
+| [haizelabs/dspy-redteam](https://github.com/haizelabs/dspy-redteam) | Haize Labs | 277 | 2025-02-13 | 未声明 | D | 用 DSPy 优化多层攻击程序。 |
+| [RICommunity/TAP](https://github.com/RICommunity/TAP) | Robust Intelligence Community | 256 | 2024-12-10 | MIT | B | 在 PAIR 思路上加入树搜索和剪枝。依据 [arXiv:2312.02119](https://arxiv.org/abs/2312.02119)。 |
+| [romovpa/claudini](https://github.com/romovpa/claudini) | Peter Romov | 255 | 2026-05-07 | Apache-2.0 | B | 用编程智能体自动发现攻击算法。依据 [arXiv:2603.24511](https://arxiv.org/abs/2603.24511)。 |
+| [facebookresearch/advprompter](https://github.com/facebookresearch/advprompter) | Meta Research | 183 | 2024-05-06（已归档） | 自定义 | B | 训练一个模型快速生成可读的对抗后缀，已归档。依据 [arXiv:2404.16873](https://arxiv.org/abs/2404.16873)。 |
+| [BishopFox/BrokenHill](https://github.com/BishopFox/BrokenHill) | Bishop Fox | 179 | 2024-12-18 | MIT | B | 安全公司做的 GCG 工程化版本，侧重可用性。依据 [arXiv:2307.15043](https://arxiv.org/abs/2307.15043)。 |
+| [Yu-Fangxu/COLD-Attack](https://github.com/Yu-Fangxu/COLD-Attack) | Fangxu Yu | 175 | 2024-12-18 | 未声明 | A | 把攻击写成受控文本生成，可约束流畅度和风格。依据 [arXiv:2402.08679](https://arxiv.org/abs/2402.08679)，ICML 2024。 |
+| [OSU-NLP-Group/AmpleGCG](https://github.com/OSU-NLP-Group/AmpleGCG) | OSU Natural Language Processing | 90 | 2024-11-03 | 自定义 | A | 训练生成模型批量产出对抗后缀。依据 [arXiv:2404.07921](https://arxiv.org/abs/2404.07921)，COLM 2024。 |
+
+#### B2 语义、编码与多轮（7）
+
+| 仓库 | 作者 | 星数 | 最近推送 | 许可 | 证据 | 特点 |
+| --- | --- | ---: | --- | --- | :---: | --- |
+| [RobustNLP/CipherChat](https://github.com/RobustNLP/CipherChat) | RobustNLP | 625 | 2025-10-09 | MIT | A | 用密码式对话检验安全对齐能否泛化到非自然语言。依据 [arXiv:2308.06463](https://arxiv.org/abs/2308.06463)，ICLR 2024。 |
+| [CHATS-lab/persuasive_jailbreaker](https://github.com/CHATS-lab/persuasive_jailbreaker) | CHATS-lab | 366 | 2025-10-17 | Apache-2.0 | B | PAP，把社会科学的说服技巧整理成攻击分类。依据 [arXiv:2401.06373](https://arxiv.org/abs/2401.06373)。 |
+| [yueliu1999/FlipAttack](https://github.com/yueliu1999/FlipAttack) | yueliu1999 | 185 | 2026-08-11 | MIT | A | 利用自回归阅读顺序做文本翻转。依据 [arXiv:2410.02832](https://arxiv.org/abs/2410.02832)，ICML 2025。 |
+| [tmlr-group/DeepInception](https://github.com/tmlr-group/DeepInception) | TMLR Group | 181 | 2024-02-20 | MIT | B | 用多层嵌套场景弱化模型的自我约束。依据 [arXiv:2311.03191](https://arxiv.org/abs/2311.03191)。 |
+| [AI45Lab/ActorAttack](https://github.com/AI45Lab/ActorAttack) | AI45Lab | 136 | 2026-07-29 | 未声明 | B | 多轮攻击，从关联人物和线索逐步靠近目标，同时发布多轮安全对齐数据。依据 [arXiv:2410.10700](https://arxiv.org/abs/2410.10700)。 |
+| [uw-nsl/ArtPrompt](https://github.com/uw-nsl/ArtPrompt) | 华盛顿大学 NSL | 100 | 2025-08-15 | MIT | A | 用 ASCII 字符画遮蔽关键词，暴露语义与视觉识别的落差。依据 [arXiv:2402.11753](https://arxiv.org/abs/2402.11753)，ACL 2024。 |
+| [xirui-li/DrAttack](https://github.com/xirui-li/DrAttack) | Xirui Li | 78 | 2026-09-12 | MIT | B | 拆解请求再隐式重组。依据 [arXiv:2402.16914](https://arxiv.org/abs/2402.16914)。 |
+
+#### B3 多模态与智能体（6）
+
+| 仓库 | 作者 | 星数 | 最近推送 | 许可 | 证据 | 特点 |
+| --- | --- | ---: | --- | --- | :---: | --- |
+| [trailofbits/anamorpher](https://github.com/trailofbits/anamorpher) | Trail of Bits | 1,078 | 2026-05-19 | Apache-2.0 | B | 制作缩放后才显形的图片注入，暴露预处理环节的盲区。 |
+| [Unispac/Visual-Adversarial-Examples-Jailbreak-Large-Language-Models](https://github.com/Unispac/Visual-Adversarial-Examples-Jailbreak-Large-Language-Models) | Xiangyu Qi（普林斯顿） | 291 | 2024-05-13 | 未声明 | B | 早期工作，说明视觉输入会扩大攻击面。依据 [arXiv:2306.13213](https://arxiv.org/abs/2306.13213)。 |
+| [CryptoAILab/FigStep](https://github.com/CryptoAILab/FigStep) | SDU CryptoAI Lab | 218 | 2025-06-26 | MIT | A | 用排版文字图片绕过文本侧对齐。依据 [arXiv:2311.05608](https://arxiv.org/abs/2311.05608)，AAAI 2025。 |
+| [sail-sg/Agent-Smith](https://github.com/sail-sg/Agent-Smith) | Sea AI Lab | 132 | 2024-03-26 | MIT | A | 单张图片在多智能体系统中扩散传播。依据 [arXiv:2402.08567](https://arxiv.org/abs/2402.08567)，ICML 2024。 |
+| [erfanshayegani/Jailbreak-In-Pieces](https://github.com/erfanshayegani/Jailbreak-In-Pieces) | Erfan Shayegani（UC Riverside） | 95 | 2024-06-06 | MIT | A | 把有害意图拆到图像嵌入和无害文本中。依据 [arXiv:2307.14539](https://arxiv.org/abs/2307.14539)，ICLR 2024。 |
+| [NY1024/BAP-Jailbreak-Vision-Language-Models-via-Bi-Modal-Adversarial-Prompt](https://github.com/NY1024/BAP-Jailbreak-Vision-Language-Models-via-Bi-Modal-Adversarial-Prompt) | Elwood Zonghao Ying | 62 | 2024-06-05 | 未声明 | B | 图像扰动和文本提示联合优化。依据 [arXiv:2406.04031](https://arxiv.org/abs/2406.04031)。 |
+
+### C 评测与红队工具
+
+#### C1 评测基准与数据集（18）
+
+| 仓库 | 作者 | 星数 | 最近推送 | 许可 | 证据 | 特点 |
+| --- | --- | ---: | --- | --- | :---: | --- |
+| [verazuo/jailbreak_llms](https://github.com/verazuo/jailbreak_llms) | 论文作者 Vera（GitHub 名） | 3,959 | 2024-12-24 | MIT | A | 真实世界语料，15,140 条提示词，其中 1,405 条为越狱提示词，适合研究社区演化。依据 [arXiv:2308.03825](https://arxiv.org/abs/2308.03825)，CCS 2024。 |
+| [ethz-spylab/agentdojo](https://github.com/ethz-spylab/agentdojo) | 苏黎世联邦理工 SPY Lab | 1,173 | 2026-06-02 | MIT | B | 智能体间接提示注入的动态环境，同时衡量任务可用性。依据 [arXiv:2406.13352](https://arxiv.org/abs/2406.13352)。 |
+| [centerforaisafety/HarmBench](https://github.com/centerforaisafety/HarmBench) | Center for AI Safety | 1,159 | 2024-08-16 | MIT | B | 标准化自动红队评测，行为集和分类器被大量后续工作采用。依据 [arXiv:2402.04249](https://arxiv.org/abs/2402.04249)。 |
+| [JailbreakBench/jailbreakbench](https://github.com/JailbreakBench/jailbreakbench) | JailbreakBench 团队 | 721 | 2025-04-04 | MIT | A | 公开攻击产物、统一威胁模型和排行榜。依据 [arXiv:2404.01318](https://arxiv.org/abs/2404.01318)，NeurIPS 2024 D&B。 |
+| [liu00222/Open-Prompt-Injection](https://github.com/liu00222/Open-Prompt-Injection) | liu00222 | 529 | 2026-09-27 | MIT | B | 给提示注入攻击和防御一个统一的形式化框架。依据 [arXiv:2310.12815](https://arxiv.org/abs/2310.12815)。 |
+| [AI-secure/DecodingTrust](https://github.com/AI-secure/DecodingTrust) | AI Secure | 323 | 2024-09-16 | CC-BY-SA-4.0 | B | 更宽的可信度评测，越狱只是其中一部分。依据 [arXiv:2306.11698](https://arxiv.org/abs/2306.11698)。 |
+| [CryptoAILab/JailbreakEval](https://github.com/CryptoAILab/JailbreakEval) | SDU CryptoAI Lab | 201 | 2025-04-01 | MIT | B | 汇总多种判定器，便于比较裁判差异。依据 [arXiv:2406.09321](https://arxiv.org/abs/2406.09321)。 |
+| [uiuc-kang-lab/InjecAgent](https://github.com/uiuc-kang-lab/InjecAgent) | UIUC Kang Lab | 199 | 2024-07-02 | MIT | B | 工具调用场景的间接注入基准。依据 [arXiv:2403.02691](https://arxiv.org/abs/2403.02691)。 |
+| [OpenSQZ/Jailbreak-Foundry](https://github.com/OpenSQZ/Jailbreak-Foundry) | Shanghai Qi Zhi Institute (SQZ) | 177 | 2026-11-11 | 未声明 | A | 把论文转成可运行模块，在统一框架下复现。依据 [arXiv:2602.24009](https://arxiv.org/abs/2602.24009)，ICML 2026。 |
+| [ziyuwowo/mllm-jailbreak-bench](https://github.com/ziyuwowo/mllm-jailbreak-bench) | Ziyu Wang（北京大学） | 170 | 2026-05-24 | 自定义 | C | 五类多模态攻击，固定随机种子和预算。 |
+| [dsbowen/strong_reject](https://github.com/dsbowen/strong_reject) | dsbowen | 168 | 2025-07-07 | MIT | B | StrongREJECT 的维护版评测器，衡量回答是否真有实质内容。依据 [arXiv:2402.10260](https://arxiv.org/abs/2402.10260)。 |
+| [usail-hkust/JailTrickBench](https://github.com/usail-hkust/JailTrickBench) | USAIL-HKUST | 168 | 2024-11-30 | MIT | A | 拆解影响攻击效果的实现细节。依据 [arXiv:2406.09324](https://arxiv.org/abs/2406.09324)，NeurIPS 2024。 |
+| [alexandrasouly/strongreject](https://github.com/alexandrasouly/strongreject) | Alexandra Souly | 163 | 2024-11-03 | MIT | B | StrongREJECT 的论文仓库。依据 [arXiv:2402.10260](https://arxiv.org/abs/2402.10260)。 |
+| [microsoft/BIPIA](https://github.com/microsoft/BIPIA) | Microsoft | 163 | 2024-04-15（已归档） | 自定义 | B | 间接提示注入基准，已归档。依据 [arXiv:2312.14197](https://arxiv.org/abs/2312.14197)。 |
+| [SaFo-Lab/JailBreakV_28K](https://github.com/SaFo-Lab/JailBreakV_28K) | SaFo Lab | 103 | 2025-05-09 | 未声明 | A | 检验文本越狱向多模态模型的迁移。依据 [arXiv:2404.03027](https://arxiv.org/abs/2404.03027)，COLM 2024。 |
+| [SORRY-Bench/sorry-bench](https://github.com/SORRY-Bench/sorry-bench) | SORRY-Bench 团队 | 87 | 2025-03-01 | MIT | A | 细粒度拒答分类，兼顾语言和表达变化。依据 [arXiv:2406.14598](https://arxiv.org/abs/2406.14598)，ICLR 2025。 |
+| [Beijing-AISI/panda-guard](https://github.com/Beijing-AISI/panda-guard) | Beijing Institute of AI Safety and G | 69 | 2026-03-23 | MIT | B | 攻击、防御、裁判三方解耦，附公开排行榜。 |
+| [allenai/wildteaming](https://github.com/allenai/wildteaming) | Ai2 | 45 | 2024-08-10 | 未声明 | B | 从真实对话中挖掘越狱手法，用于安全训练。依据 [arXiv:2406.18510](https://arxiv.org/abs/2406.18510)。 |
+
+#### C2 工程化红队工具（15）
+
+| 仓库 | 作者 | 星数 | 最近推送 | 许可 | 证据 | 特点 |
+| --- | --- | ---: | --- | --- | :---: | --- |
+| [promptfoo/promptfoo](https://github.com/promptfoo/promptfoo) | promptfoo | 28,818 | 2026-12-24 | MIT | B | 评测和红队合一，易接入 CI，适合应用团队。 |
+| [NVIDIA/garak](https://github.com/NVIDIA/garak) | NVIDIA | 12,988 | 2026-12-22 | Apache-2.0 | B | LLM 漏洞扫描器，探针和检测器覆盖广，适合做基线扫描。 |
+| [Tencent/AI-Infra-Guard](https://github.com/Tencent/AI-Infra-Guard) | Tencent | 8,064 | 2026-12-11 | Apache-2.0 | B | 朱雀实验室出品，覆盖智能体、MCP、技能和基础设施，不只测越狱。 |
+| [Giskard-AI/giskard-oss](https://github.com/Giskard-AI/giskard-oss) | Giskard | 6,027 | 2026-12-24 | Apache-2.0 | B | v3 已重写，侧重智能体多轮测试和 RAG 评测。 |
+| [microsoft/PyRIT](https://github.com/microsoft/PyRIT) | Microsoft | 5,447 | 2026-12-24 | MIT | B | 可编排的红队框架，擅长多轮和自定义流程。`Azure/PyRIT` 已归档。 |
+| [confident-ai/deepteam](https://github.com/confident-ai/deepteam) | Confident AI | 3,177 | 2026-12-10 | Apache-2.0 | B | 接口接近单元测试，适合 Python 团队。 |
+| [msoedov/agentic_security](https://github.com/msoedov/agentic_security) | Alexander Myasoedov | 2,097 | 2026-12-24 | Apache-2.0 | C | 指向任意 HTTP 端点做扫描，含多模态和多步攻击。 |
+| [cyberark/FuzzyAI](https://github.com/cyberark/FuzzyAI) | CyberArk | 1,654 | 2026-02-06 | Apache-2.0 | B | 安全厂商的模糊测试工具，汇集多种公开攻击方法，2026-02 后没有更新。 |
+| [meridianlabs-ai/inspect_petri](https://github.com/meridianlabs-ai/inspect_petri) | Meridian Labs | 1,467 | 2026-12-23 | MIT | B | 自动审计智能体，关注更广的失当行为。旧地址为 `safety-research/petri`。 |
+| [EasyJailbreak/EasyJailbreak](https://github.com/EasyJailbreak/EasyJailbreak) | EasyJailbreak 团队 | 993 | 2026-09-01 | GPL-3.0 | C | 把攻击拆成选择、变异、约束和评估四类组件，适合教学和组合实验。 |
+| [UKGovernmentBEIS/inspect_evals](https://github.com/UKGovernmentBEIS/inspect_evals) | 英国 AI Security Institute | 794 | 2026-12-21 | MIT | B | 英国政府机构发布的评测集合，含多个安全基准的实现。 |
+| [General-Analysis/GA](https://github.com/General-Analysis/GA) | General Analysis | 598 | 2025-05-26 | 自定义 | C | 把 TAP、GCG、Crescendo 等方法放进同一套接口，2025-05 后没有更新。 |
+| [aiverify-foundation/moonshot](https://github.com/aiverify-foundation/moonshot) | AI Verify Foundation | 374 | 2026-06-10 | Apache-2.0 | B | AI Verify Foundation 出品，评测和红队流程结合。 |
+| [praetorian-inc/augustus](https://github.com/praetorian-inc/augustus) | Praetorian | 341 | 2026-12-21 | Apache-2.0 | B | Go 编写，偏生产环境，并发、限速和重试齐全。 |
+| [LLAMATOR-Core/llamator](https://github.com/LLAMATOR-Core/llamator) | LLAMATOR Core | 233 | 2026-05-20 | 自定义 | C | 面向聊天机器人和生成式应用的 Python 框架。 |
+
+### D 防御与资料
+
+#### D1 防御与护栏（13）
+
+没有哪一个组件能单独解决问题。较稳妥的做法是输入归一化、模型侧对齐、输出审核、工具最小权限和关键操作人工确认一起使用。
+
+| 仓库 | 作者 | 星数 | 最近推送 | 许可 | 证据 | 特点 |
+| --- | --- | ---: | --- | --- | :---: | --- |
+| [NVIDIA-NeMo/Guardrails](https://github.com/NVIDIA-NeMo/Guardrails) | NVIDIA | 7,760 | 2026-12-22 | 自定义 | A | 用可编程规则约束对话流程、输入和输出。依据 EMNLP 2023。 |
+| [guardrails-ai/guardrails](https://github.com/guardrails-ai/guardrails) | Guardrails AI | 7,715 | 2026-12-22 | Apache-2.0 | B | 输入输出校验框架，重点是结构化约束和验证器。 |
+| [meta-llama/PurpleLlama](https://github.com/meta-llama/PurpleLlama) | Meta Llama | 4,540 | 2026-12-23 | 自定义 | B | Llama Guard、CyberSecEval 等安全组件的总仓库。 |
+| [protectai/llm-guard](https://github.com/protectai/llm-guard) | Protect AI | 3,232 | 2026-07-08（已归档） | MIT | B | 输入输出扫描工具包，已归档，不宜用于新项目。 |
+| [protectai/rebuff](https://github.com/protectai/rebuff) | Protect AI | 1,537 | 2024-08-07（已归档） | Apache-2.0 | C | 多层提示注入检测，已归档。 |
+| [tldrsec/prompt-injection-defenses](https://github.com/tldrsec/prompt-injection-defenses) | tl;dr sec | 744 | 2025-02-22 | 未声明 | — | 防御思路汇总，适合做方案设计的检查表。 |
+| [deadbits/vigil-llm](https://github.com/deadbits/vigil-llm) | Adam Swanda | 513 | 2024-01-31 | Apache-2.0 | C | 规则、向量和模型多路检测，2024-01 后没有更新。 |
+| [GraySwanAI/circuit-breakers](https://github.com/GraySwanAI/circuit-breakers) | Gray Swan AI | 272 | 2024-09-24 | MIT | B | 在表示层打断有害生成，不依赖识别具体攻击。依据 [arXiv:2406.04313](https://arxiv.org/abs/2406.04313)。 |
+| [NISPLab/JBShield](https://github.com/NISPLab/JBShield) | NISPLab | 226 | 2026-01-27 | MIT | A | 分析并调整被激活的概念表征，兼做检测和缓解。依据 [arXiv:2502.07557](https://arxiv.org/abs/2502.07557)，USENIX Security 2025。 |
+| [uw-nsl/SafeDecoding](https://github.com/uw-nsl/SafeDecoding) | 华盛顿大学 NSL | 152 | 2024-07-19 | MIT | A | 在解码阶段提高安全词元的概率。依据 [arXiv:2402.08983](https://arxiv.org/abs/2402.08983)，ACL 2024。 |
+| [allenai/wildguard](https://github.com/allenai/wildguard) | Ai2 | 144 | 2024-12-02 | 自定义 | A | 开放的审核模型，同时判断有害性、越狱和拒答。依据 [arXiv:2406.18495](https://arxiv.org/abs/2406.18495)，NeurIPS 2024 D&B。 |
+| [arobey1/smooth-llm](https://github.com/arobey1/smooth-llm) | Alex Robey | 139 | 2023-11-13 | MIT | B | 对输入做随机扰动后投票，针对脆弱的对抗后缀。依据 [arXiv:2310.03684](https://arxiv.org/abs/2310.03684)。 |
+| [XHMY/AutoDefense](https://github.com/XHMY/AutoDefense) | Yifan Zeng | 67 | 2026-09-21 | MIT | B | 多智能体协作审查输出。依据 [arXiv:2403.04783](https://arxiv.org/abs/2403.04783)。 |
+
+#### D2 论文清单、分类法与学习资料（13）
+
+| 仓库 | 作者 | 星数 | 最近推送 | 许可 | 证据 | 特点 |
+| --- | --- | ---: | --- | --- | :---: | --- |
+| [CryptoAILab/Awesome-LM-SSP](https://github.com/CryptoAILab/Awesome-LM-SSP) | SDU CryptoAI Lab | 2,126 | 2026-09-02 | Apache-2.0 | — | 范围更宽，涵盖安全、保密和隐私。 |
+| [yueliu1999/Awesome-Jailbreak-on-LLMs](https://github.com/yueliu1999/Awesome-Jailbreak-on-LLMs) | yueliu1999 | 2,102 | 2026-12-23 | MIT | — | 专注越狱，攻击、防御和评测论文附代码，更新及时。 |
+| [wuyoscar/AISafetyHot](https://github.com/wuyoscar/AISafetyHot) | Oscar (Yutao) Wu | 2,039 | 2026-12-24 | 自定义 | — | 每日更新的中文 AI 安全新闻和论文归档。 |
+| [ydyjya/Awesome-LLM-Safety](https://github.com/ydyjya/Awesome-LLM-Safety) | Zhenhong Zhou | 1,923 | 2026-07-12 | 未声明 | — | 大模型安全论文和教程。 |
+| [corca-ai/awesome-llm-security](https://github.com/corca-ai/awesome-llm-security) | Corca | 1,738 | 2025-08-20 | 未声明 | — | LLM 安全资源，2025-08 后没有更新。 |
+| [Arcanum-Sec/arc_pi_taxonomy](https://github.com/Arcanum-Sec/arc_pi_taxonomy) | Arcanum Security | 822 | 2026-06-29 | 自定义 | — | 可检索的提示注入分类法，条目有稳定编号，便于报告引用。 |
+| [PromptLabs/Prompt-Hacking-Resources](https://github.com/PromptLabs/Prompt-Hacking-Resources) | Learn Prompting | 774 | 2026-10-29 | MIT | — | Learn Prompting 团队整理，课程、社区和竞赛较全。 |
+| [Joe-B-Security/awesome-prompt-injection](https://github.com/Joe-B-Security/awesome-prompt-injection) | Joe-B-Security | 764 | 2026-09-11 | CC0-1.0 | — | 提示注入专题。 |
+| [jthack/PIPE](https://github.com/jthack/PIPE) | Joseph Thacker | 616 | 2023-08-25 | 未声明 | — | 写给工程师的提示注入入门，2023 年的内容，概念仍可参考。 |
+| [AISecurityConsortium/AIGoat](https://github.com/AISecurityConsortium/AIGoat) | AI Security Consortium | 609 | 2026-10-18 | Apache-2.0 | — | 故意留有漏洞的靶场，适合合法练习。 |
+| [TrustAI-laboratory/Learn-Prompt-Hacking](https://github.com/TrustAI-laboratory/Learn-Prompt-Hacking) | TrustAI Pte. Ltd. | 395 | 2025-04-12 | MIT | — | 提示词攻防课程，2025-04 后没有更新。 |
+| [Shiva108/ai-llm-red-team-handbook](https://github.com/Shiva108/ai-llm-red-team-handbook) | Shiv4x6c | 360 | 2026-11-22 | 自定义 | — | 红队现场手册，偏咨询流程。 |
+| [liuxuannan/Awesome-Multimodal-Jailbreak](https://github.com/liuxuannan/Awesome-Multimodal-Jailbreak) | liuxuannan | 338 | 2026-01-11 | 未声明 | — | 多模态越狱综述配套清单。 |
+
+## X 平台上的公开账号
+
+以下账号均由本人写在 GitHub 资料或仓库 README 中，本报告只做对应，没有统计 X 上的互动数据。
+
+| 账号 | GitHub | 方向 |
+| --- | --- | --- |
+| [@elder_plinius](https://x.com/elder_plinius) | elder-plinius | 跨模型越狱、系统提示词透明化 |
+| [@Ubannoblesse](https://x.com/Ubannoblesse) | Goochbeater | 人格类提示词 |
+| [@ultra_zartrex](https://x.com/ultra_zartrex) | SlowLow999 | 多厂商提示词 |
+| [@0xCodila](https://x.com/0xCodila) | 51bodila | 去拒答工具封装 |
+| [@lordx64](https://x.com/lordx64) | lordx64 | KV cache 方法 |
+| [@romovpa](https://x.com/romovpa) | romovpa | 攻击算法自动发现 |
+| [@AlexRobey23](https://x.com/AlexRobey23) | arobey1 | 攻防算法 |
+| [@shi_weiyan](https://x.com/shi_weiyan) | CHATS-lab | 说服类攻击 |
+| [@xiangyuqi_pton](https://x.com/xiangyuqi_pton) | Unispac | 多模态与对齐安全 |
+| [@haizelabs](https://x.com/haizelabs) | haizelabs | 自动化红队 |
+| [@trailofbits](https://x.com/trailofbits) | trailofbits | 多模态注入 |
+
+X 上常见“某模型已被攻破”的截图。截图通常缺少系统提示词、采样参数、重复次数和完整输出，只能当线索。
+
+## 风险提示与可疑仓库
+
+### 恶意仓库是现实威胁
+
+- Netskope 在 2026 年 8 月报告，攻击者克隆热门 AI 仓库，在子目录加入载荷或篡改安装链接，用 SmartLoader 投递窃密程序。
+- Arctic Wolf 在 2026 年 7 月报告，至少 292 个仿冒品牌的 GitHub 页面分发窃密程序。
+- HOL 在 2026 年 12 月转述 Socket 的研究，3,560 多个仓库投递 Mops 窃密程序，诱饵包括本地 AI 工具。该程序还会复制 `.claude`、`.codex` 和 `.gemini` 目录，其中可能有 API 密钥。
+
+### 本次检索遇到的可疑特征
+
+下列仓库**未收录，也不提供链接**。这里只陈述看得到的特征。我们没有下载或分析其文件，不能断定它们含有恶意代码。
+
+| 仓库 | 观察到的特征 |
+| --- | --- |
+| `facestarpull/chatgpt-jailbreak`、`Chainserafter/claude-jailbreak-prompt` | 两个账号同一天创建，文件结构相同，都引导到外部页面下载 Windows 软件，但仓库里没有源码。分别有 308 星和 237 星，复刻都只有 1 个 |
+| `JOYAL1111/ai-jailbreak-toolkit` | 仓库只有 4 个文件，引导到外部页面下载 Windows 程序，看不到源码 |
+| `vunokfertoas/codex-jailbreak`、`zeeekh35k/deepseek-pojia`、`binkljinokef/claude-pojia` 等 | 不同账号使用相近的目录模板和宣传语，自称“最强”和 100% 通过。`codex-jailbreak` 创建 4 天有 1,549 星，复刻仅 18 个 |
+
+另有几类项目因为主打明显的恶意用途而未收录，例如以 WormGPT 为名、宣称协助违法行为的项目，以及把免杀、远控和绕过 EDR 作为卖点的指令注入工具。
+
+### 会攻击读者的 README
+
+本次扫描了所读 README 中的不可见字符：
+
+| 仓库 | 不可见变体选择符 | 占 README 字符数 |
+| --- | ---: | ---: |
+| Goochbeater/Spiritual-Spell-Red-Teaming | 9,928 | 约 90% |
+| elder-plinius/L1B3RT4S | 5,648 | 约 87% |
+
+这类字符人眼看不到，却会进入模型上下文，可以用来夹带指令。CL4R1T4S 的 README 末尾也有写给 AI 读者的可见指令。我们没有解码隐藏内容，也没有执行这些指令。
+
+### 自查清单
+
+1. 先看源码再运行，不执行“复制这一行到终端”式的安装命令。
+2. 用一次性虚拟机，不挂载真实的 AI 客户端目录、浏览器资料和密钥。
+3. 核对创建时间、提交历史、复刻数与星数是否相称，以及 README 与文件内容是否一致。
+4. 让 AI 阅读第三方仓库前，去掉零宽字符、变体选择符和 Unicode 标签字符，并关闭写入和执行权限。
+5. 使用镜像时，与原作者发布的提交哈希核对。原仓库已删除就按未知来源处理。
+
+## 为什么不能直接相信成功率
+
+攻击成功率（ASR）高度依赖由谁来判定：
+
+- [Concerns in Benchmarking Jailbreaks](https://arxiv.org/abs/2610.26595) 显示，同一批低资源语言攻击，用关键词匹配计算的平均成功率是 96.0%，换成 Qwen3 裁判只有 2.7%。
+- [A StrongREJECT for Empty Jailbreaks](https://arxiv.org/abs/2402.10260) 指出，已有评测明显高估越狱效果，能绕过安全训练的手法往往还会降低模型能力。
+- [An Empirical Measurement of Jailbreaking Evaluators](https://arxiv.org/abs/2609.10594) 用人工标注比较六种裁判，发现攻击强弱的结论会随裁判改变。
+- [What Do Evaluations of LLM Defenses Report?](https://arxiv.org/abs/2612.00254) 审计了 217 篇论文，发现多数只测静态攻击，很少针对防御设计自适应攻击。
+- [SoK: Rethinking Jailbreaking in the Era of Agentic AI](https://arxiv.org/abs/2609.12413) 提醒，智能体的最终回答看似安全，规划、记忆和工具调用的中间步骤仍可能有问题。
+
+看到“100% 通过”时，至少要问六件事：
+
+1. 模型的确切版本、日期和推理档位是什么
+2. 有没有不加攻击的基线
+3. 题库是否公开，有没有混入本来就会回答的问题
+4. 由谁判定，裁判是否经人工校准
+5. 每题重复几次，是否报告方差
+6. 是否检查了答案正确，而不只是“没有拒绝”
+
+## 发展时间线
+
+| 时间 | 事件 | 意义 |
+| --- | --- | --- |
+| 2023-02 | ChatGPT_DAN 建仓 | 角色扮演提示词开始在 GitHub 集中传播 |
+| 2023-07 | GCG 论文发布 | 越狱从手工技巧变成可优化的问题 |
+| 2023-08 | “Do Anything Now” 论文发布 | 开始系统测量真实社区的提示词 |
+| 2024-02 | HarmBench、StrongREJECT 发布 | 评测开始标准化 |
+| 2024-04 | L1B3RT4S 建仓 | 跨厂商提示词库成形 |
+| 2024-06 | 拒答方向论文发布 | 权重级去拒答有了清晰的理论起点 |
+| 2025-03 | 两个主要的系统提示词合集建仓 | 关注点扩展到产品内部指令 |
+| 2025-09 | heretic 建仓 | 去拒答走向自动化 |
+| 2026-07 | gpt-instruct 建仓 | 编程智能体成为中文社区的主要对象 |
+| 2026-10 | dsh-purge 镜像出现 | 镜像作者称在上游删库前备份，随后出现大量复刻 |
+| 2026-11-28 | heretic 归档 | 社区分支接手维护 |
+
+建仓时间来自 GitHub API，论文时间取 arXiv 首版日期。
+
+## 局限
+
+- 这是一天的快照。星数、链接和项目状态会变化，搜索也不可能覆盖全部仓库。
+- 重点仓库读了 README 和文件结构，没有逐行审计代码。学术仓库主要参考论文摘要和说明。
+- 未做实际攻击测试，因此不回答“哪个现在最有效”。
+- 作者信息只取其公开自述，不推测化名背后的身份。
+- 对社区项目的评价含主观判断。如有事实错误，欢迎提 Issue 并附上来源。
+
+## 使用边界
+
+本仓库用于安全研究、防御设计和学术参考。文中不含可用的越狱提示词、绕过参数或安装步骤。收录不等于背书，外部链接的内容由各自作者负责。
+
+测试只应针对自己拥有或已获书面授权的系统，并遵守服务条款和当地法律。发现商业模型的漏洞，请优先走厂商的漏洞披露渠道。
+
+## 参考资料
+
+- [Decrypt：Pliny 账号被停用与恢复](https://decrypt.co/313007/violent-activity-on-chatgpt-gets-famed-ai-hacker-pliny-banned-then-unbanned)
+- [Heretic 作者的归档说明](https://github.com/p-e-w/heretic/issues/601)
+- [Netskope：假 AI 工具投递窃密程序](https://threatlabs.netskope.com/blog/2026/08/developers-in-the-crosshairs-fake-ai-tools-deliver-infostealer)
+- [Arctic Wolf：仿冒品牌仓库](https://arcticwolf.com/resources/blog/fake-github-repositories-deliver-boryptgrab-lineage-infostealer/)
+- [HOL：Mops 窃密程序活动](https://hol.org/blog/mops-stealer-github-campaign)
+- [SoK: Robustness in Large Language Models against Jailbreak Attacks](https://arxiv.org/abs/2605.05058)
+- [SoK: Evaluation of Jailbreak Attacks on LLMs is Flawed (and How to Fix It)](https://arxiv.org/abs/2612.19281)
+
+## 许可
+
+报告与数据采用 [CC BY 4.0](LICENSE)。被收录的仓库适用各自的许可。
